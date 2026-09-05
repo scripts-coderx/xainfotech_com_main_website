@@ -1,0 +1,177 @@
+
+---Downloaded files---
+The import files for: Finoptis Business were successfully downloaded!
+Initial max execution time = 120
+Files info:
+Site URL = http://localhost/socialscript
+Data file = C:\xampp\htdocs\socialscript/wp-content/uploads/2025/05/demo-content-import-file_2025-05-31__18-43-57.xml
+Widget file = C:\xampp\htdocs\socialscript/wp-content/uploads/2025/05/demo-widgets-import-file_2025-05-31__18-43-57.json
+Customizer file = not defined!
+Redux files:
+finoptis_option -> C:\xampp\htdocs\socialscript/wp-content/uploads/2025/05/demo-redux-import-file_0-2025-05-31__18-43-57.json 
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+---Importing widgets---
+Sidebar : 
+
+Search - No Title - Imported
+Recent Posts - No Title - Imported
+Recent Comments - No Title - Imported
+Archives - No Title - Imported
+Categories - No Title - Imported
+
+Search Sidebar : 
+
+Search - No Title - Imported
+
+Sidebar Shop : 
+
+Product Search - No Title - Imported
+Filter Products by Price - Filter by price - Imported
+Product Categories - Product categories - Imported
+Product Tag Cloud - Product tags - Imported
+
+Off Canvas Sidebar : 
+
+Image - No Title - Imported
+Text - No Title - Imported
+Finoptis - Flickr images - Latest From Flickr - Imported
+Finoptis Contact Info - Contact Info - Imported
+
+Footer One Widget Area : 
+
+Finoptis Contact Info - No Title - Imported
+Finoptis Contact Info - No Title - Imported
+Finoptis Social Icon Widget - No Title - Imported
+
+Footer Two Widget Area : 
+
+Navigation Menu - Company - Imported
+
+Footer Three Widget Area : 
+
+Text - Opening Hours - Imported
+
+Footer Four Widget Area : 
+
+Mailchimp Sign-Up Form - Subscribe Now - Imported
+
+
+
+---Importing Redux settings---
+Redux settings import for: finoptis_option finished successfully!
+
+---ocdi/after_import---
+

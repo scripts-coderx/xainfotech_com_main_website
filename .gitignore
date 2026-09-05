@@ -1,0 +1,13 @@
+# Ignore
+
+wp-config.php
+
+
+.htaccess
+.idea
+.idea/*
+.vscode
+.vscode/*
+nbproject
+nbproject/*
+.history/*
