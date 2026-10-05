@@ -108,9 +108,9 @@ if ( apply_filters( 'astra_header_profile_gmpg_link', true ) ) {
 							<!-- <li>
 								<a href="<?php // echo get_site_url(); ?>/products">Products</a>
 							</li> -->
-							<li>
+							<!-- <li>
 								<a href="<?php echo get_site_url(); ?>/blog">Blog</a>
-							</li>
+							</li> -->
 							<li>
 								<a href="<?php echo get_site_url(); ?>/contact">Contact Us</a>
 							</li>

@@ -29,8 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
               <a href="<?php echo get_site_url(); ?>"><img src="<?php echo get_site_url(); ?>/wp-content/themes/astra-child/assets/images/footer-logo.png" alt="Xa Infotech" style="height:30px;" ></a>
             </h3>
             <p class="description">
-              Premium digital products for your business. We specialize in
-              SocialEngine themes, plugins, and professional design services.
+              Premium digital solutions for your business. We specialize in Laravel development, HubSpot solutions, SEO, and professional design services.
             </p>
             <div class="social-follow">
               <ul class="d-flex gap-3 align-items-center">

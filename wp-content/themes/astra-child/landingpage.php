@@ -16,7 +16,7 @@ get_header('landing'); // You can create a custom header-landing.php if needed
       <div class="content_section col-lg-5 d-flex align-items-center">
         <div class="cntnt-inner-section" data-aos="fade-up">
           <h1>Premium Digital Solutions for Your Business</h1>
-          <p>We specialize in SocialEngine themes, plugins, HubSpot solutions, SEO, and professional design services to help your business stand out and succeed online.</p>
+          <p>We specialize in Laravel development, plugins, HubSpot solutions, SEO, and professional design services to help your business stand out and succeed online.</p>
           <div class="btn-section">
             <a href="/contact" class="btn primary-btn">Get Started</a>
           </div>
@@ -195,14 +195,6 @@ get_header('landing'); // You can create a custom header-landing.php if needed
               <img src="<?php echo get_site_url(); ?>/wp-content/themes/astra-child/assets/images/WordPress.png" alt="WordPress Logo" width="61px" />
             </div>
             <p>WordPress</p>
-          </div>
-        </div>
-        <div class="technology-item col-lg-3 col-md-4 col-6">
-          <div class="inner">
-            <div class="logo">
-              <img src="<?php echo get_site_url(); ?>/wp-content/themes/astra-child/assets/images/socialEngine.png" alt="SocialEngine Logo" width="62px" />
-            </div>
-            <p>Social Engine</p>
           </div>
         </div>
         <div class="technology-item col-lg-3 col-md-4 col-6">

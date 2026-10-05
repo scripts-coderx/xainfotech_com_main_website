@@ -23,7 +23,7 @@ get_header('landing'); // You can create a custom header-landing.php if needed
 <section class="resulted-section position-relative">
   <div class="container position-relative" style="margin-top: -200px; z-index: 2">
     <div class="row gy-4 " style="row-gap: 100px;">
-      <div class="col-12 col-md-6 col-lg-4  px-4">
+      <div class="col-12 col-md-6 col-lg-6  px-4">
         <div class="card-inner">
           <div class="imgwrp">
             <img src="<?php echo get_site_url(); ?>/wp-content/themes/astra-child/assets/images/Professional.png" alt="Professional Logo Design" />
@@ -46,7 +46,7 @@ get_header('landing'); // You can create a custom header-landing.php if needed
         </div>
       </div>
 
-        <div class="col-12 col-md-6 col-lg-4  px-4">
+        <div class="col-12 col-md-6 col-lg-6  px-4">
         <div class="card-inner">
           <div class="imgwrp" style="background-color: #EADEFB;">
             <img
@@ -72,7 +72,7 @@ get_header('landing'); // You can create a custom header-landing.php if needed
         </div>
       </div>
 
-      <div class="col-12 col-md-6 col-lg-4  px-4">
+      <div class="col-12 col-md-6 col-lg-4  px-4 d-none">
         <div class="card-inner">
           <div class="imgwrp" style="background-color: #F4EAC4;">
             <img
