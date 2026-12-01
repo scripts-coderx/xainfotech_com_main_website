@@ -44,6 +44,7 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 				'moove_gdpr_close_button_enable',
 				'moove_gdpr_colour_scheme',
 				'gdpr_close_button_bhv_redirect',
+				'gdpr_modal_lazy_load', // Handled below: only stored once it differs from the default.
 			);
 
 			$gdpr_options['moove_gdpr_modal_powered_by_disable'] = $value;
@@ -108,6 +109,14 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 				$moove_gs_close_enable = '1';
 			endif;
 			$gdpr_options['moove_gdpr_cb_close_button_enable'] = $moove_gs_close_enable;
+
+			// Load the Cookie Screen on demand. Stored only once it differs from the default,
+			// so saving this tab for another setting does not fix the default in place - see
+			// Moove_GDPR_Controller::moove_gdpr_modal_lazy_load_default().
+			$gdpr_modal_lazy_load = isset( $_POST['gdpr_modal_lazy_load'] );
+			if ( isset( $gdpr_options['gdpr_modal_lazy_load'] ) || Moove_GDPR_Controller::moove_gdpr_modal_lazy_load_default() !== $gdpr_modal_lazy_load ) :
+				$gdpr_options['gdpr_modal_lazy_load'] = $gdpr_modal_lazy_load ? '1' : '0';
+			endif;
 
 			update_option( $option_name, $gdpr_options );
 
@@ -383,6 +392,23 @@ endif;
 					</span>
 
 					<input name="moove_gdpr_modal_powered_by_disable" type="hidden" <?php echo isset( $gdpr_options['moove_gdpr_modal_powered_by_disable'] ) ? ( intval( $gdpr_options['moove_gdpr_modal_powered_by_disable'] ) === 1 ? 'checked' : '' ) : ''; ?> id="moove_gdpr_modal_powered_by_disable" value="<?php echo isset( $gdpr_options['moove_gdpr_modal_powered_by_disable'] ) ? ( intval( $gdpr_options['moove_gdpr_modal_powered_by_disable'] ) === 1 ? '1' : '0' ) : '0'; ?>">
+				</td>
+			</tr>
+
+			<tr>
+				<th scope="row">
+					<label for="gdpr_modal_lazy_load"><?php esc_html_e( 'Load on demand', 'gdpr-cookie-compliance' ); ?></label>
+				</th>
+				<td>
+					<!-- GDPR Rounded switch -->
+					<label class="gdpr-checkbox-toggle">
+						<input type="checkbox" name="gdpr_modal_lazy_load" id="gdpr_modal_lazy_load" <?php echo Moove_GDPR_Controller::moove_gdpr_modal_lazy_load_setting() ? 'checked' : ''; ?> >
+						<span class="gdpr-checkbox-slider" data-enable="<?php esc_html_e( 'Enabled', 'gdpr-cookie-compliance' ); ?>" data-disable="<?php esc_html_e( 'Disabled', 'gdpr-cookie-compliance' ); ?>"></span>
+					</label>
+					<p class="description"><?php esc_html_e( 'Adds the Cookie Screen to the page only when a visitor opens it, so pages stay lighter for the visitors who never do. Disable this if custom code on your site expects the Cookie Screen to be on the page as soon as it loads.', 'gdpr-cookie-compliance' ); ?></p>
+					<?php if ( ! isset( $gdpr_options['gdpr_modal_lazy_load'] ) && ! Moove_GDPR_Controller::moove_gdpr_modal_lazy_load_default() ) : ?>
+					<p class="description"><?php esc_html_e( 'Disabled by default until the Premium Add-On is updated to version 4.11.5 or later.', 'gdpr-cookie-compliance' ); ?></p>
+					<?php endif; ?>
 				</td>
 			</tr>
 			<?php do_action( 'gdpr_cc_general_modal_settings' ); ?>

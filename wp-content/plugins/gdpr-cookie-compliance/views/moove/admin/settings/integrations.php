@@ -126,6 +126,29 @@ $nav_label_5 = isset( $gdpr_options[ 'moove_gdpr_preference_ccat_tab_title' . $w
 			<?php esc_html_e( 'If you enable these integrations, they will be applied to all your language variations.' ); ?>
 		<?php endif; ?>
 	</h4>
+	<?php
+	$gdin_values  = isset( $gdpr_options['gdin_values'] ) ? json_decode( $gdpr_options['gdin_values'], true ) : array();
+	$gdin_modules = gdpr_get_integration_modules( $gdpr_options, $gdin_values );
+
+	// Consent Mode v2 signals are only granted by their own category, so a category that
+	// is turned off keeps its signals denied - see gdpr_consent_signal_categories().
+	$gdin_gtmc2_on      = ! empty( $gdin_modules['gtmc2']['status'] ) && ! empty( $gdin_modules['gtmc2']['tacking_id'] );
+	$gdin_signal_cats   = Moove_GDPR_Content::gdpr_consent_signal_categories();
+	$gdin_signal_notice = array();
+	if ( $gdin_gtmc2_on && 'none' === $gdin_signal_cats['analytics'] ) :
+		/* translators: %s: name of the Analytics cookie category. */
+		$gdin_signal_notice[] = array( __( 'Google Consent Mode v2: the %s category is turned off, so analytics_storage is always sent as denied. Turn it on to let visitors grant it.', 'gdpr-cookie-compliance' ), $nav_label_2 );
+	endif;
+	if ( $gdin_gtmc2_on && 'none' === $gdin_signal_cats['ads'] ) :
+		/* translators: %s: name of the Marketing cookie category. */
+		$gdin_signal_notice[] = array( __( 'Google Consent Mode v2: the %s category is turned off, so ad_storage, ad_user_data and ad_personalization are always sent as denied. Turn it on to let visitors grant them.', 'gdpr-cookie-compliance' ), $nav_label_3 );
+	endif;
+	?>
+	<?php foreach ( $gdin_signal_notice as $gdin_notice ) : ?>
+	<div class="notice notice-warning inline">
+		<p><?php echo wp_kses( sprintf( esc_html( $gdin_notice[0] ), '<strong>' . esc_html( $gdin_notice[1] ) . '</strong>' ), array( 'strong' => array() ) ); ?></p>
+	</div>
+	<?php endforeach; ?>
 	<table class="form-table">
 		<tbody>
 
@@ -142,9 +165,6 @@ $nav_label_5 = isset( $gdpr_options[ 'moove_gdpr_preference_ccat_tab_title' . $w
 				</thead>
 				<tbody>
 				<?php
-					$gdin_values  = isset( $gdpr_options['gdin_values'] ) ? json_decode( $gdpr_options['gdin_values'], true ) : array();
-					$gdin_modules = gdpr_get_integration_modules( $gdpr_options, $gdin_values );
-
 				if ( ! empty( $gdin_modules ) && is_array( $gdin_modules ) ) :
 					foreach ( $gdin_modules as $_gdin_module_slug => $_gdin_module ) :
 						?>

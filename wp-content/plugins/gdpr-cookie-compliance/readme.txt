@@ -2,9 +2,9 @@
 Contributors: MooveAgency
 Donate link: https://www.mooveagency.com/wordpress-plugins/gdpr-cookie-compliance/
 Tags: GDPR, CCPA, DSGVO, cookie banner, cookie consent, cookie notice
-Stable tag: 5.1.0
+Stable tag: 5.3.2
 Requires at least: 4.5
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
 License: GPLv3
 
@@ -256,6 +256,51 @@ The Brazilian General Data Protection Law (“Lei Geral de Proteção de Dados�
 31. GDPR Cookie Compliance - Cookie Banner, Cookie Consent, Cookie Notice for CCPA, EU Cookie Law
 
 == Changelog ==
+= 5.3.2: 23 November 2026 =
+* New: "Load on demand" for the Cookie Settings Screen, switched on by default. The Cookie Settings Screen, with all its cookie descriptions, is now added to the page only when a visitor first opens it, instead of on every page load, so pages are lighter and faster. Visitors see no difference: the banner and the Cookie Settings Screen look and work as before. You can switch it off in the Cookie Screen settings
+* Important for developers: with "Load on demand" on, the Cookie Settings Screen (#moove_gdpr_cookie_modal) is not in the page until it is opened. If custom code on your site expects it as soon as the page loads, switch "Load on demand" off, or return false from the gdpr_cc_lazy_load_modal filter. Code that adds to the Cookie Settings Screen can listen for the gdpr_cc_modal_mounted jQuery event on document, or call jQuery( document ).moove_gdpr_mount_modal() to add it to the page straight away
+* Premium Add-On users: please update the add-on to 4.11.5 as well. With older versions of the add-on, "Load on demand" stays off by default until the add-on is updated
+* Fixed: after accepting cookies, changes saved in the Cookie Settings Screen on the same page were not stored, so visitors could not withdraw consent until the page reloaded. They are now saved straight away, and withdrawing consent reloads the page as usual
+* Google Consent Mode v2, Microsoft Clarity and WP Consent API: each consent signal now follows only its own cookie category. When the Marketing category is switched off, advertising consent (ad_storage, ad_user_data, ad_personalization) always stays denied, including after "Accept all"; when the Analytics category is switched off, analytics consent stays denied. This reverses the 5.3.0 change where the category that was switched on covered both, which let Analytics consent grant advertising consent. Switch the Marketing category on to let visitors grant advertising consent
+* Integrations screen: a warning now shows when Google Consent Mode v2 is on and the Analytics or Marketing category is switched off
+
+= 5.3.1: 6 November 2026 =
+* Fixed: in browsers that block cookie notices, such as Brave or Malwarebytes Browser Guard, the Cookie Settings Screen showed as an unstyled box on the page. It now stays hidden, as it did before 5.3.0
+* Geo location with Google Consent Mode v2 (Premium): when a visitor's location cannot be determined, the cookies Google tags set before the location check answered are now removed, and the next pages start with consent denied
+
+= 5.3.0: 4 November 2026 =
+* Saving the settings now clears the cache of supported caching and optimisation plugins, so visitors see the changes straight away: WP Rocket, LiteSpeed Cache, NitroPack, Autoptimize, W3 Total Cache, WP Super Cache, WP Fastest Cache, WP-Optimize, Cache Enabler, SiteGround Speed Optimizer, Hummingbird, Breeze and Nginx Helper
+* Where no supported caching plugin is found, the "Settings saved" message reminds you to clear the page cache
+* Light colour scheme: banner text outside a paragraph, such as lists, is no longer white on a white background
+* Cookie Settings Screen on mobile: the popup now fits the visible screen when the browser toolbars are showing, so the buttons at the bottom can always be reached
+* Cookie Settings Screen on mobile: when the buttons wrap onto two rows, the footer grows to fit them instead of pushing them past the bottom edge
+* Cookie Settings Screen on mobile: removed the extra gap under the logo in the tabbed layout
+* Geo location with Google Consent Mode v2 or Microsoft Clarity: visitors who are not shown the banner because of their location now have consent granted on their first page view, not only from the next page
+* A script that fails to load, for example one blocked by an ad blocker, no longer stops the scripts and the Google Consent Mode update that come after it
+* Google Consent Mode v2: the consent update is now sent before the scripts of the accepted cookie category run, so Google tags added there count the page view with the updated consent
+* Google Consent Mode v2 with geo location (Premium): the consent default now follows the geo location rules by region, so visitors outside the targeted regions are measured with consent from the start of their first page view instead of after the location check
+* Withdrawing consent now stops Google tags in the current page straight away, before the page reloads: Google Analytics is switched off, and Google Consent Mode is updated to denied for the withdrawn categories. Previously the tags already loaded kept sending data with the earlier consent until the reload
+* GTM4WP integration: when the Google Consent Mode v2 integration already loads the same GTM container, it is no longer loaded a second time once the visitor accepts cookies
+* Google Consent Mode v2, Microsoft Clarity and WP Consent API: when only one of the Analytics and Marketing categories is switched on, it now covers both the analytics and the advertising consent. Previously, visitors who switched it on and saved their settings had advertising consent denied, while "Accept all" granted it
+* Google Consent Mode v2: consent code added to a cookie category's scripts, such as a gtag('consent', 'update') block, no longer overrides the visitor's choices. The plugin sends the visitor's consent again after that category's scripts have run
+* Google Consent Mode v2: when a visitor turns on more cookie categories without the page reloading, the consent update and the cookie_consent_update event are now sent straight away, so tags waiting for that consent fire on the same page. Previously the new consent only applied from the next page
+* Dismissing the Premium Add-On's update notice no longer fails with a PHP error on PHP 8
+
+= 5.2.2: 8 October 2026 =
+* Minor fix in plugin licence manager
+
+= 5.2.1: 8 October 2026 =
+* Cookie settings titles and the banner's screen reader heading no longer use H2 tags, so they no longer appear in SEO heading audits. Screen readers still announce them as headings.
+
+= 5.2.0: 5 October 2026 =
+* Accessibility fixes
+* Google Tag Manager integrations: Google tag IDs (G-, GT-, AW-) now load via gtag.js, as required by Google from 2 October 2026
+* GTM container IDs (GTM-) are unaffected
+* Cookie removal fixed: Google Ads and Meta cookies (e.g. _gcl_au, _fbc) are now deleted when consent is revoked
+* Consent Mode v2: GA4 cookieless pings are now sent before consent
+* Geo location fixed: the cookie banner is now always shown when the visitor's location cannot be determined
+* Admin settings: invalid tab parameters now fall back to the default tab
+
 = 5.1.0: 21 July 2026 =
 * Security improvements
 * Integration enhancements

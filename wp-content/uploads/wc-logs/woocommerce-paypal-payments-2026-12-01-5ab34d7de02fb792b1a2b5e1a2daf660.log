@@ -203,3 +203,12 @@ Response: Array
     [message] => OK
 )
 
+2026-12-01T17:53:17+00:00 DEBUG #8329 - [New Request] GET /wp-admin/update-core.php @ 17:53:15.924
+2026-12-01T17:53:17+00:00 DEBUG #8329 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: e404d804fb193
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
