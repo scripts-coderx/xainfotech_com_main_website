@@ -1,0 +1,428 @@
+2026-12-10T01:28:11+00:00 DEBUG #1365 - [New Request] GET /my-account/lost-password/ @ 01:28:08.744
+2026-12-10T01:28:11+00:00 DEBUG #1365 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 78032d43ad73b
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T01:47:08+00:00 DEBUG #8282 - [New Request] GET /sitemap.xml @ 01:47:05.375
+2026-12-10T01:47:08+00:00 DEBUG #8282 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: fa999f6c2ee26
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T02:22:49+00:00 DEBUG #1610 - [New Request] GET /cart/ @ 02:22:46.787
+2026-12-10T02:22:49+00:00 DEBUG #1610 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 251719e338cb2
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T03:49:58+00:00 DEBUG #4440 - [New Request] HEAD / @ 03:49:55.347
+2026-12-10T03:49:58+00:00 DEBUG #4440 - POST https://api-m.paypal.com/v1/oauth2/token?grant_type=client_credentials
+Response Debug ID: 09ea781195c48
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T03:49:58+00:00 DEBUG #4440 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 8e6fe77067d99
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T04:38:55+00:00 DEBUG #6354 - [New Request] GET /my-account/ @ 04:38:52.392
+2026-12-10T04:38:55+00:00 DEBUG #6354 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: c59faa2cc523e
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T05:01:12+00:00 DEBUG #9624 - [New Request] GET / @ 05:01:08.991
+2026-12-10T05:01:12+00:00 DEBUG #9624 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: d891593aa3bae
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T05:12:29+00:00 DEBUG #7398 - [New Request] GET /wp-login.php @ 05:12:27.512
+2026-12-10T05:12:29+00:00 DEBUG #7398 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: b570d2287c73a
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T05:22:39+00:00 DEBUG #7822 - [New Request] POST /wp-login.php @ 05:22:38.489
+2026-12-10T05:22:39+00:00 DEBUG #7822 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 6ad2cdc1deac8
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T05:32:57+00:00 DEBUG #6927 - [New Request] POST /wp-login.php @ 05:32:57.109
+2026-12-10T05:32:57+00:00 DEBUG #6927 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 0c9abe1b70603
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T05:43:16+00:00 DEBUG #5353 - [New Request] POST /wp-login.php @ 05:43:15.714
+2026-12-10T05:43:16+00:00 DEBUG #5353 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 73643e9e5a2de
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T05:53:35+00:00 DEBUG #1495 - [New Request] POST /wp-login.php @ 05:53:34.306
+2026-12-10T05:53:35+00:00 DEBUG #1495 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: c634d44c5950f
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T06:16:10+00:00 DEBUG #7120 - [New Request] GET /contact-us/ @ 06:16:07.299
+2026-12-10T06:16:10+00:00 DEBUG #7120 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 235d841f9d444
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T06:44:31+00:00 DEBUG #9696 - [New Request] GET /catalog-category/socialengine-services/ @ 06:44:28.362
+2026-12-10T06:44:31+00:00 DEBUG #9696 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 7dec3b26e56db
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T07:40:46+00:00 DEBUG #2628 - [New Request] GET /catalog-category/socialengine-services/feed/ @ 07:40:43.170
+2026-12-10T07:40:46+00:00 DEBUG #2628 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: c0c1c46cbc1b9
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T08:44:09+00:00 DEBUG #1730 - [New Request] GET /product/ffmpeg-installation/ @ 08:44:05.709
+2026-12-10T08:44:09+00:00 DEBUG #1730 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: e40d49539a1a1
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T09:24:18+00:00 DEBUG #6149 - [New Request] GET /catalog-category/amazon-web-services-aws/ @ 09:24:15.819
+2026-12-10T09:24:18+00:00 DEBUG #6149 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 1c4dd85dd96c2
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T10:36:27+00:00 DEBUG #2702 - [New Request] GET / @ 10:36:24.038
+2026-12-10T10:36:27+00:00 DEBUG #2702 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: f93a7f455b269
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T10:59:00+00:00 DEBUG #8216.AJAX - [New Request] GET /wp-admin/admin-ajax.php @ 10:58:57.707
+2026-12-10T10:59:00+00:00 DEBUG #8216.AJAX - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 1412d0202671f
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T12:38:44+00:00 DEBUG #4093 - [New Request] GET /sitemap_index.xml @ 12:38:40.640
+2026-12-10T12:38:44+00:00 DEBUG #4093 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: fae6b1e094613
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T13:00:31+00:00 DEBUG #8117 - [New Request] GET /product/monthly-hosting/ @ 13:00:30.403
+2026-12-10T13:00:31+00:00 DEBUG #3140 - [New Request] GET /sample-page/ @ 13:00:27.886
+2026-12-10T13:00:31+00:00 DEBUG #3140 - POST https://api-m.paypal.com/v1/oauth2/token?grant_type=client_credentials
+Response Debug ID: 969f6e51b48fc
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T13:00:31+00:00 DEBUG #8117 - POST https://api-m.paypal.com/v1/oauth2/token?grant_type=client_credentials
+Response Debug ID: 1c0a9c21b860c
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T13:00:31+00:00 DEBUG #3140 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 79fedd95403b0
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T13:00:31+00:00 DEBUG #8117 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 59364871d9dfd
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T13:00:41+00:00 DEBUG #3619.WC - [New Request] POST / @ 13:00:41.112
+2026-12-10T13:00:41+00:00 DEBUG #3619.WC - POST https://api-m.paypal.com/v1/oauth2/token?grant_type=client_credentials&response_type=client_token&intent=sdk_init&domains[]=xainfotech.com
+Response Debug ID: bd9fa960b8ab4
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T13:27:03+00:00 DEBUG #1060 - [New Request] GET /catalog-category/socialengine-services/ @ 13:26:59.743
+2026-12-10T13:27:03+00:00 DEBUG #1060 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 77f410c770825
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T14:31:11+00:00 DEBUG #4325 - [New Request] GET /my-account/lost-password @ 14:31:06.932
+2026-12-10T14:31:11+00:00 DEBUG #4325 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 1b3c07f768b80
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T15:21:58+00:00 DEBUG #6614.CRON - [New Request] POST /wp-cron.php @ 15:21:55.633
+2026-12-10T15:21:58+00:00 DEBUG #6614.CRON - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: a2e0d2e1d2c53
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T15:41:11+00:00 DEBUG #4804 - [New Request] GET /llms.txt @ 15:41:08.396
+2026-12-10T15:41:11+00:00 DEBUG #2411 - [New Request] GET /sitemap.xml @ 15:41:08.396
+2026-12-10T15:41:11+00:00 DEBUG #4804 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 03db594793614
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T15:41:11+00:00 DEBUG #2411 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 898efe1a0a05a
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T15:53:51+00:00 DEBUG #7869 - [New Request] GET /wp-content/plugins/wp-rocket/assets/js/wpr-beacon.js @ 15:53:50.793
+2026-12-10T15:53:51+00:00 DEBUG #7869 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 11c2167db9fc4
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T16:07:10+00:00 DEBUG #6461 - [New Request] GET /wordpress/wp-admin/install.php @ 16:07:08.095
+2026-12-10T16:07:10+00:00 DEBUG #6461 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 083fbde7e5c6f
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T16:47:22+00:00 DEBUG #9793.CRON - [New Request] POST /wp-cron.php @ 16:47:19.910
+2026-12-10T16:47:22+00:00 DEBUG #9793.CRON - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 03f56ab79b728
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T17:42:48+00:00 DEBUG #6457 - [New Request] GET /shop/ @ 17:42:45.783
+2026-12-10T17:42:48+00:00 DEBUG #6457 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 8ff20feda72ea
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T17:55:07+00:00 DEBUG #8865 - [New Request] POST /mcp @ 17:55:05.458
+2026-12-10T17:55:07+00:00 DEBUG #8865 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: e2d45602bf3bf
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T18:10:33+00:00 DEBUG #2143.CLI - [New Request] GET  @ 18:10:30.042
+2026-12-10T18:10:33+00:00 DEBUG #2143.CLI - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: aecc82d84a3fa
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T18:57:23+00:00 DEBUG #4240 - [New Request] GET /moddofuns.php @ 18:57:19.961
+2026-12-10T18:57:23+00:00 DEBUG #4240 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: ec939f296ed20
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T19:20:35+00:00 DEBUG #3055 - [New Request] GET /my-account/ @ 19:20:32.568
+2026-12-10T19:20:35+00:00 DEBUG #3055 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 55786d75895db
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T19:29:42+00:00 DEBUG #3453.WC - [New Request] POST / @ 19:29:42.319
+2026-12-10T19:29:42+00:00 DEBUG #3453.WC - POST https://api-m.paypal.com/v1/oauth2/token?grant_type=client_credentials&response_type=client_token&intent=sdk_init&domains[]=xainfotech.com
+Response Debug ID: 43d3cc72ffc63
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T19:41:18+00:00 DEBUG #5588 - [New Request] GET /about-us/ @ 19:41:15.109
+2026-12-10T19:41:18+00:00 DEBUG #5588 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 3eddeb7ca6432
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T20:17:11+00:00 DEBUG #2497 - [New Request] GET / @ 20:17:09.428
+2026-12-10T20:17:11+00:00 DEBUG #2497 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: f204276e56e2d
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T20:31:34+00:00 DEBUG #6913 - [New Request] GET /blog/category/tips-and-tutorials/ @ 20:31:32.112
+2026-12-10T20:31:34+00:00 DEBUG #6913 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 846a277fe20d5
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T20:59:19+00:00 DEBUG #4229 - [New Request] GET / @ 20:59:17.210
+2026-12-10T20:59:19+00:00 DEBUG #4229 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: a6a1d563e1b0f
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T21:33:06+00:00 DEBUG #7150 - [New Request] GET /shop/ @ 21:33:03.374
+2026-12-10T21:33:06+00:00 DEBUG #7150 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 3f8634dd35ef9
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T22:04:49+00:00 DEBUG #5569.CRON - [New Request] POST /wp-cron.php @ 22:04:47.319
+2026-12-10T22:04:49+00:00 DEBUG #5569.CRON - POST https://api-m.paypal.com/v1/oauth2/token?grant_type=client_credentials
+Response Debug ID: 4a22b0ba86fb0
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T22:04:50+00:00 DEBUG #5569.CRON - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: 3b18236bd70b2
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T22:23:40+00:00 DEBUG #6264 - [New Request] GET /blog/ @ 22:23:38.037
+2026-12-10T22:23:40+00:00 DEBUG #6264 - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: a127012d99273
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
+2026-12-10T23:19:12+00:00 DEBUG #9930.CRON - [New Request] POST /wp-cron.php @ 23:19:10.591
+2026-12-10T23:19:12+00:00 DEBUG #9930.CRON - GET https://api-m.paypal.com/v1/customer/partners/K8SKZ36LQBWXJ/merchant-integrations/V4YS988MLFJPQ
+Response Debug ID: c57ad2d9a38d4
+Response: Array
+(
+    [code] => 200
+    [message] => OK
+)
+
