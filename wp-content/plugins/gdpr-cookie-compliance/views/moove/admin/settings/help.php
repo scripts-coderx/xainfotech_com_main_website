@@ -934,10 +934,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 			<div class="gdpr-faq-accordion-content" >
 				<p><?php esc_html_e( 'Default capability: manage_options', 'gdpr-cookie-compliance' ); ?></p>
+				<p><?php esc_html_e( 'Anyone with this capability can add scripts to every page of your website, so only choose one that trusted users have.', 'gdpr-cookie-compliance' ); ?></p>
 				<hr />
 				<?php ob_start(); ?>
 				add_action( 'gdpr_options_page_cap', function( $capability = 'manage_options' ){
-					return 'edit_posts';
+					return 'edit_theme_options';
 				});
 				<?php $code = trim( ob_get_clean() ); ?>
 				<textarea id="<?php echo esc_attr( uniqid( strtotime( 'now' ) ) ); ?>"><?php apply_filters( 'gdpr_cc_keephtml', $code, true ); ?></textarea>

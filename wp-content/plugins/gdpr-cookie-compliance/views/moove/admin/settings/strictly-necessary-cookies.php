@@ -38,9 +38,11 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 
 			foreach ( $_POST as $form_key => $form_value ) :
 				if ( 'moove_gdpr_strict_necessary_cookies_tab_content' === $form_key ) :
-					$value                                  = wp_unslash( $form_value );
-					$gdpr_options[ $form_key . $wpml_lang ] = $value;					
-				elseif ( 'moove_gdpr_strictly_header_scripts' === $form_key || 'moove_gdpr_strictly_body_scripts' === $form_key || 'moove_gdpr_strictly_footer_scripts' === $form_key || 'moove_gdpr_strictly_necessary_cookies_tab_title' . $wpml_lang === $form_key ) :
+					$value                                  = wp_kses_post( wp_unslash( $form_value ) );
+					$gdpr_options[ $form_key . $wpml_lang ] = $value;
+				elseif ( 'moove_gdpr_strictly_necessary_cookies_tab_title' . $wpml_lang === $form_key ) :
+					$gdpr_options[ $form_key ] = wp_kses_post( wp_unslash( $form_value ) );
+				elseif ( 'moove_gdpr_strictly_header_scripts' === $form_key || 'moove_gdpr_strictly_body_scripts' === $form_key || 'moove_gdpr_strictly_footer_scripts' === $form_key ) :
 					$value                     = wp_unslash( $form_value );
 					$gdpr_options[ $form_key ] = maybe_serialize( $value );
 				endif;				
@@ -166,9 +168,9 @@ $moove_gdpr_strictly_ccat_enable = isset( $gdpr_options['moove_gdpr_strictly_cca
 						<tr class="moove_gdpr_strictly_header_scripts">
 							<td scope="row" colspan="2" style="padding: 20px 0;">
 								<?php
-								$content = isset( $gdpr_options['moove_gdpr_strictly_header_scripts'] ) && $gdpr_options['moove_gdpr_strictly_header_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_strictly_header_scripts'] ) : '';
+								$content = isset( $gdpr_options['moove_gdpr_strictly_header_scripts'] ) && $gdpr_options['moove_gdpr_strictly_header_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_strictly_header_scripts'] ) : '';
 								?>
-								<textarea name="moove_gdpr_strictly_header_scripts" id="moove_gdpr_strictly_header_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+								<textarea name="moove_gdpr_strictly_header_scripts" id="moove_gdpr_strictly_header_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 								<div class="gdpr-code"></div>
 								<!--  .gdpr-code -->
 								<p class="description" id="moove_gdpr_strictly_header_scripts-description">
@@ -188,9 +190,9 @@ $moove_gdpr_strictly_ccat_enable = isset( $gdpr_options['moove_gdpr_strictly_cca
 						<tr class="moove_gdpr_strictly_body_scripts">
 							<td scope="row" colspan="2" style="padding: 20px 0;">
 								<?php
-									$content = isset( $gdpr_options['moove_gdpr_strictly_body_scripts'] ) && $gdpr_options['moove_gdpr_strictly_body_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_strictly_body_scripts'] ) : '';
+									$content = isset( $gdpr_options['moove_gdpr_strictly_body_scripts'] ) && $gdpr_options['moove_gdpr_strictly_body_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_strictly_body_scripts'] ) : '';
 								?>
-								<textarea name="moove_gdpr_strictly_body_scripts" id="moove_gdpr_strictly_body_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+								<textarea name="moove_gdpr_strictly_body_scripts" id="moove_gdpr_strictly_body_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 								<div class="gdpr-code"></div>
 								<!--  .gdpr-code -->
 								<p class="description" id="moove_gdpr_strictly_body_scripts-description">
@@ -210,9 +212,9 @@ $moove_gdpr_strictly_ccat_enable = isset( $gdpr_options['moove_gdpr_strictly_cca
 						<tr class="moove_gdpr_strictly_footer_scripts">
 							<td scope="row" colspan="2" style="padding: 20px 0;">
 								<?php
-									$content = isset( $gdpr_options['moove_gdpr_strictly_footer_scripts'] ) && $gdpr_options['moove_gdpr_strictly_footer_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_strictly_footer_scripts'] ) : '';
+									$content = isset( $gdpr_options['moove_gdpr_strictly_footer_scripts'] ) && $gdpr_options['moove_gdpr_strictly_footer_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_strictly_footer_scripts'] ) : '';
 								?>
-								<textarea name="moove_gdpr_strictly_footer_scripts" id="moove_gdpr_strictly_footer_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+								<textarea name="moove_gdpr_strictly_footer_scripts" id="moove_gdpr_strictly_footer_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 								<div class="gdpr-code"></div>
 								<!--  .gdpr-code -->
 								<p class="description" id="moove_gdpr_strictly_footer_scripts-description">

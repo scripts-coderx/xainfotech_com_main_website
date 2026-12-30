@@ -567,6 +567,29 @@ class Moove_GDPR_Content {
 	}
 
 	/**
+	 * The cookie category Microsoft Clarity's analytics consent follows, or 'none' when
+	 * the integration is off.
+	 *
+	 * Handed to main.js, which has to tell Clarity about a withdrawal when the page is
+	 * not reloaded (see gdpr_update_clarity_consent() there).
+	 *
+	 * @return string Cookie category key or 'none'.
+	 */
+	public static function gdpr_clarity_consent_category() {
+		$gdpr_default_content = new Moove_GDPR_Content();
+		$gdpr_options         = get_option( $gdpr_default_content->moove_gdpr_get_option_name() );
+		$gdin_values          = isset( $gdpr_options['gdin_values'] ) ? json_decode( $gdpr_options['gdin_values'], true ) : array();
+		$gdin_modules         = gdpr_get_integration_modules( $gdpr_options, $gdin_values );
+
+		if ( empty( $gdin_modules['clarity']['status'] ) || empty( $gdin_modules['clarity']['tacking_id'] ) ) :
+			return 'none';
+		endif;
+
+		$cookie_cat = gdpr_get_cookie_cat_slug( $gdin_modules['clarity']['cookie_cat'] );
+		return $cookie_cat ? $cookie_cat : 'none';
+	}
+
+	/**
 	 * Region-specific Consent Mode defaults for the premium add-on's geo location rules.
 	 *
 	 * With geo location on, whether a visitor is shown the banner is only known once
@@ -728,10 +751,10 @@ class Moove_GDPR_Content {
 	 * nothing but strict therefore gets no update at all - correct, since the
 	 * wp_head defaults already describe that state.
 	 *
-	 * Withdrawal is handled in main.js: before the page reloads, it denies the
-	 * withdrawn signals and switches Google Analytics off in the current page (see
-	 * gdpr_stop_withdrawn_google_tags()). The wp_head snippet of the reloaded page
-	 * then emits the denied state.
+	 * Withdrawal is handled in main.js: it denies the withdrawn signals and switches
+	 * Google Analytics off in the current page (see gdpr_stop_withdrawn_google_tags()),
+	 * then reloads it unless the site has switched that off. The wp_head snippet of the
+	 * next page emits the denied state.
 	 *
 	 * @param array $cache_array Cache array.
 	 * @param array $_gdin_module Integration Module.
@@ -953,7 +976,8 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 	 *
 	 * Withdrawal needs no counterpart here - the plugin reloads the page on revoke,
 	 * and the wp_head snippet then emits 'denied', which makes Clarity drop its
-	 * cookies and restart in no-consent mode.
+	 * cookies and restart in no-consent mode. When the site has switched that reload
+	 * off, main.js sends the signal instead (see gdpr_update_clarity_consent()).
 	 *
 	 * @param array $cache_array Cache array.
 	 * @param array $_gdin_module Integration Module.
@@ -1155,7 +1179,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 					(function(w,d,t,r,u){  
 					    var f,n,i;  
 					    w[u]=w[u]||[],f=function(){  
-					        var o={ti: <?php echo esc_attr( $_gdin_module['tacking_id'] ); ?>, enableAutoSpaTracking: <?php echo apply_filters( 'gdpr_microsoft_uet_autospatracking', 'false' ); ?>, tm:"wpp_1.0.7"};  
+					        var o={ti: "<?php echo esc_js( $_gdin_module['tacking_id'] ); ?>", enableAutoSpaTracking: <?php echo apply_filters( 'gdpr_microsoft_uet_autospatracking', 'false' ); ?>, tm:"wpp_1.0.7"};  
 					        o.q=w[u],w[u]=new UET(o),w[u].push("pageLoad")  
 					    },  
 					    n=d.createElement(t),n.src=r,n.async=1,n.onload=n.onreadystatechange=function(){  
@@ -1387,7 +1411,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 	 */
 	public function moove_gdpr_get_wpml_lang( $type = 'code' ) {
 		if ( function_exists( 'trp_get_languages' ) && isset( $_GET['gdpr-lang'] ) && is_admin() ) : // phpcs:ignore
-			$lang_code = sanitize_text_field( wp_unslash( $_GET['gdpr-lang'] ) ); // phpcs:ignore
+			$lang_code = preg_replace( '/[^A-Za-z0-9_-]/', '', sanitize_text_field( wp_unslash( $_GET['gdpr-lang'] ) ) ); // phpcs:ignore
 			if ( 'code' === $type ) :
 				return $lang_code;
 			else :
@@ -1395,7 +1419,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 				return isset( $trp_languages[ $lang_code ] ) ? $trp_languages[ $lang_code ] : '';
 			endif;
 		elseif ( class_exists( 'Falang' ) && isset( $_GET['gdpr-lang'] ) && is_admin() ) : // phpcs:ignore
-			$lang_code = sanitize_text_field( wp_unslash( $_GET['gdpr-lang'] ) ); // phpcs:ignore
+			$lang_code = preg_replace( '/[^A-Za-z0-9_-]/', '', sanitize_text_field( wp_unslash( $_GET['gdpr-lang'] ) ) ); // phpcs:ignore
 			if ( 'code' === $type ) :
 				return $lang_code;
 			else :
@@ -1592,7 +1616,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 					<hr />
 					<h4 style="margin-bottom: 0;"><?php esc_html_e( 'Renew your licence', 'gdpr-cookie-compliance' ); ?></h4>
 					<p><?php esc_html_e( 'Your licence has expired. You will not receive the latest updates and features unless you renew your licence.', 'gdpr-cookie-compliance' ); ?></p>
-					<a href="<?php echo esc_attr( MOOVE_SHOP_URL ); ?>?renew=<?php echo esc_attr( $response['key'] ); ?>" target="_blank" class="button button-primary">Renew Licence</a>
+					<a href="<?php echo esc_url( MOOVE_SHOP_URL . '?renew=' . rawurlencode( isset( $response['key'] ) ? (string) $response['key'] : '' ) ); ?>" target="_blank" class="button button-primary">Renew Licence</a>
 					<br /><br />
 					<hr />
 
@@ -1725,7 +1749,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 						</p>
 					</div>
 					<!-- .gdpr-licence-key-wrap -->
-					<p><?php apply_filters( 'gdpr_cc_keephtml', $messages, true ); ?></p>
+					<p><?php echo wp_kses_post( $messages ); ?></p>
 				</div>
 				<span class="dashicons dashicons-dismiss"></span>
 			</div>
@@ -1742,7 +1766,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 						</p>
 					</div>
 					<!-- .gdpr-licence-key-wrap -->					
-					<p><?php apply_filters( 'gdpr_cc_keephtml', $messages, true ); ?></p>
+					<p><?php echo wp_kses_post( $messages ); ?></p>
 				</div>
 				<span class="dashicons dashicons-yes-alt"></span>
 			</div>
@@ -1775,7 +1799,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 				$option_key           = $gdpr_default_content->moove_gdpr_get_key_name();
 				$gdpr_key             = $gdpr_default_content->gdpr_get_activation_key( $option_key );
 				$license_key          = isset( $gdpr_key['key'] ) ? sanitize_text_field( $gdpr_key['key'] ) : false;
-				$renew_link           = MOOVE_SHOP_URL . '?renew=' . $license_key;
+				$renew_link           = esc_url( MOOVE_SHOP_URL . '?renew=' . rawurlencode( (string) $license_key ) );
 				$license_manager      = admin_url( 'admin.php' ) . '?page=moove-gdpr_licence';
 				$purchase_link        = 'https://www.mooveagency.com/wordpress-plugins/gdpr-cookie-compliance/';
 				$notice_text          = '';
@@ -1793,7 +1817,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 			<div class="gdpr-cookie-alert gdpr-cookie-update-alert" style="display: inline-block;">
 				<h4>
 					<?php esc_html_e( 'There is a new version of GDPR Cookie Compliance - Premium Add-On.', 'gdpr-cookie-compliance' ); ?></h4>
-				<p><?php apply_filters( 'gdpr_cc_keephtml', $notice_text, true ); ?></p>
+				<p><?php echo wp_kses_post( $notice_text ); ?></p>
 			</div>
 			<!--  .gdpr-cookie-alert -->
 				<?php
@@ -1807,7 +1831,7 @@ var _gdpr_ads = _gdpr_state('<?php echo esc_js( $signal_cats['ads'] ); ?>'), _gd
 	 * @param boolean $show_title Show title.
 	 */
 	public static function gdpr_cc_licence_manager_action_button( $show_title = true ) {
-		if ( function_exists( 'is_multisite' ) && is_multisite() ) :
+		if ( function_exists( 'is_multisite' ) && is_multisite() && gdpr_current_user_can_manage_network() ) :
 			$is_bulk_view = isset( $_GET['view'] ); // phpcs:ignore
 			$button_view  = $is_bulk_view ? '' : '&view=bulk';
 			?>

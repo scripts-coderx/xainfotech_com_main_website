@@ -67,6 +67,9 @@ class Moove_GDPR_Actions {
 		// Get Option hook.
 		add_action( 'pre_option_' . $gdpr_default_content->moove_gdpr_get_option_name(), array( &$this, 'gdpr_get_options' ), 99, 1 );
 
+		// Without saved settings the value can be an empty string, while Premium add-on versions before 4.11.6 write to it as an array.
+		add_filter( 'option_' . $gdpr_default_content->moove_gdpr_get_option_name(), array( &$this, 'gdpr_options_as_array' ) );
+
 		// Update Option Hook.
 		add_action( 'pre_update_option_' . $gdpr_default_content->moove_gdpr_get_option_name(), array( &$this, 'gdpr_update_options' ), 99, 3 );
 
@@ -433,6 +436,16 @@ class Moove_GDPR_Actions {
 	}
 
 	/**
+	 * Make sure the plugin settings are always an array.
+	 *
+	 * @param mixed $option_data Stored settings.
+	 * @return array
+	 */
+	public static function gdpr_options_as_array( $option_data ) {
+		return is_array( $option_data ) ? $option_data : array();
+	}
+
+	/**
 	 * Using custom database instead default WordPress options
 	 *
 	 * @param mixed  $new_value New Value.bx-loading.
@@ -750,7 +763,7 @@ class Moove_GDPR_Actions {
 	 */
 	public function gdpr_premium_section_ads() {
 		if ( class_exists( 'Moove_GDPR_Addon_View' ) ) :
-			$slug            = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : false;
+			$slug            = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : false;
 			$licence_manager = new Moove_GDPR_License_Manager();
 			$add_on_slug     = $licence_manager->get_add_on_plugin_slug();
 			$view_path       = $add_on_slug ? WP_PLUGIN_DIR . '/' . plugin_dir_path( $add_on_slug ) . '/views/moove/admin/settings/' . $slug . '.php' : false;
@@ -857,6 +870,8 @@ class Moove_GDPR_Actions {
 		$modal_options        = get_option( $option_name );
 		$force_reload         = isset( $modal_options['gdpr_force_reload'] ) && intval( $modal_options['gdpr_force_reload'] ) >= 0 ? intval( $modal_options['gdpr_force_reload'] ) : apply_filters( 'gdpr_force_reload', false );
 		$force_reload         = $force_reload ? 'true' : 'false';
+		// The page reloads when a visitor withdraws consent, so scripts already running stop straight away.
+		$reload_on_withdrawal = apply_filters( 'gdpr_reload_on_withdrawal', true ) ? 'true' : 'false';
 		$wpml_lang            = $gdpr_default_content->moove_gdpr_get_wpml_lang();
 
 		$geo_location_enabled = apply_filters( 'gdpr_cc_geolocation_status', 'false', $modal_options );
@@ -899,6 +914,7 @@ class Moove_GDPR_Actions {
 			),
 			'geo_location'        => $geo_location_enabled,
 			'force_reload'        => $force_reload,
+			'reload_on_withdrawal' => $reload_on_withdrawal,
 			'is_single'           => is_single(),
 			'hide_save_btn'       => $hide_save_btn,
 			'current_user'        => get_current_user_id(),
@@ -929,6 +945,7 @@ class Moove_GDPR_Actions {
 		// Which categories the Google consent signals follow, so a withdrawal can deny
 		// them in the current page before it reloads.
 		$loc_data['consent_signals'] = Moove_GDPR_Content::gdpr_consent_signal_categories();
+		$loc_data['clarity_consent'] = Moove_GDPR_Content::gdpr_clarity_consent_category();
 
 		$loc_data['wp_consent_api'] = 'false';
 		if ( class_exists( 'WP_CONSENT_API' ) ) :
@@ -1089,7 +1106,8 @@ class Moove_GDPR_Actions {
 	 * the add-on's update hooks a second time; the handler does not use $this.
 	 */
 	public static function moove_hide_update_notice() {
-		if ( ! method_exists( 'Moove_GDPR_Updater', 'moove_hide_update_notice' ) ) :
+		$version = isset( $_POST['version'] ) ? sanitize_text_field( wp_unslash( $_POST['version'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! method_exists( 'Moove_GDPR_Updater', 'moove_hide_update_notice' ) || ! preg_match( '/^[0-9.]{1,20}$/', $version ) || ! current_user_can( apply_filters( 'gdpr_options_page_cap', 'manage_options' ) ) ) :
 			return;
 		endif;
 

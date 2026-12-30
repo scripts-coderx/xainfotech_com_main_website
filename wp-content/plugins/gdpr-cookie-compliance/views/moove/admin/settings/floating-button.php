@@ -39,7 +39,7 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 			$gdpr_options = get_option( $option_name );
 
 			foreach ( $_POST as $form_key => $form_value ) :
-				if ( 'moove_gdpr_floating_button_enable' !== $form_key && 'moove_gdpr_floating_mobile' !== $form_key ) :
+				if ( 'moove_gdpr_floating_button_enable' !== $form_key && 'moove_gdpr_floating_mobile' !== $form_key && gdpr_is_text_setting( $form_key ) ) :
 					$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 					$gdpr_options[ $form_key ] = $value;
 					update_option( $option_name, $gdpr_options );

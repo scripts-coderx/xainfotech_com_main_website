@@ -19,7 +19,6 @@ class Media extends Root {
 
 	const LOG_TAG = '📺';
 
-	const LIB_FILE_IMG_LAZYLOAD     = 'assets/js/lazyload.min.js';
 	const DIMENSION_PROBE_MAX_BYTES = 262144;
 
 	const TYPE_BATCH_RESCALE_ORI = 'batch_rescale_ori';
@@ -92,6 +91,11 @@ class Media extends Root {
 	public function after_user_init() {
 		// Hook to attachment delete action (PR#844, Issue#841) for AJAX del compatibility.
 		add_action( 'delete_attachment', [ $this, 'delete_attachment' ], 11, 2 );
+
+		// Keep uploads out of the `<image>.webp` / `<image>.avif` names used for optimized copies.
+		add_filter( 'sanitize_file_name', function ( $name ) {
+			return preg_replace( '/\.(jpe?g|png|gif)(\.(?:webp|avif))$/i', '.$1_$2', $name );
+		} );
 
 		// For big images, allow to replace original with scaled image.
 		if ( $this->conf( Base::O_MEDIA_AUTO_RESCALE_ORI ) ) {
@@ -769,6 +773,120 @@ class Media extends Root {
 	}
 
 	/**
+	 * QUIC.cloud's signed FPO fetch of `before_optm`: next-gen image URLs only, marked with `X-LiteSpeed-FPO-Fetch`.
+	 *
+	 * @since 7.9.6
+	 */
+	public function qc_fetch_init() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_SERVER['HTTP_X_QC_FPO_SIG'] ) || empty( $_GET[ Router::ACTION ] ) || 'before_optm' !== $_GET[ Router::ACTION ] || ! FPO::is_qc_fetch() ) {
+			return;
+		}
+		if ( $this->webp_support() ) {
+			add_filter( 'wp_calculate_image_srcset', [ $this, 'webp_srcset' ], 988 );
+		}
+		add_filter( 'litespeed_buffer_before', [ $this, 'qc_fetch_finalize' ] );
+	}
+
+	/**
+	 * Replace next-gen image URLs in QUIC.cloud's FPO fetch.
+	 *
+	 * @since 7.9.6
+	 * @param string $content Buffer.
+	 * @return string
+	 */
+	public function qc_fetch_finalize( $content ) {
+		$marked = ! headers_sent();
+		$marked && header( 'X-LiteSpeed-FPO-Fetch: ' . ( $this->webp_support() ? $this->_sys_format : 'none' ) );
+		// Asked for by QUIC.cloud: read before the page's image URLs are replaced, added after every other buffer hook so it ends the response.
+		$siblings = $marked && $this->webp_support() && ! empty( $_SERVER['HTTP_X_QC_FPO_SIBLINGS'] ) && defined( 'LITESPEED_IS_HTML' ) ? $this->_fpo_siblings( $content ) : '';
+		$siblings && add_filter(
+			'litespeed_buffer_after',
+			function ( $buffer ) use ( $siblings ) {
+				return $buffer . $siblings;
+			},
+			PHP_INT_MAX
+		);
+		return $this->webp_support() ? $this->_replace_buffer_img_webp( $content ) : $content;
+	}
+
+	/**
+	 * The existing next-gen copies of uncropped `img_sizes` an image without `srcset` doesn't link, so QUIC.cloud doesn't convert them again.
+	 * Checked as replace_webp() serves them. A pair left out means unknown, not missing.
+	 *
+	 * @since 7.9.6
+	 * @param string $content Buffer, before its image URLs are replaced.
+	 * @return string A JSON script block, or ''.
+	 */
+	private function _fpo_siblings( $content ) {
+		$uploads = wp_upload_dir();
+		$base    = trailingslashit( $uploads['baseurl'] );
+		$root    = (string) wp_parse_url( $base, PHP_URL_PATH );
+		preg_match_all( '#<img[' . Utility::HTML_WS . ']+(' . Utility::HTML_ATTR_PATTERN . ')>#is', $content, $matches );
+
+		// Each image's attachment: its `wp-image-N` class, else a URL lookup. At most 50 images and 20 lookups.
+		$imgs    = [];
+		$lookups = 0;
+		foreach ( array_slice( $matches[1], 0, 50 ) as $attr_str ) {
+			$attrs = Utility::parse_attr( $attr_str );
+			$path  = empty( $attrs['src'] ) || isset( $attrs['srcset'] ) ? '' : (string) wp_parse_url( $attrs['src'], PHP_URL_PATH );
+			$id    = $path && isset( $attrs['class'] ) && preg_match( '/\bwp-image-(\d+)\b/', $attrs['class'], $m ) ? (int) $m[1] : 0;
+			if ( ! $id && $path && 0 === strpos( $path, $root ) && 20 > $lookups++ ) {
+				$id = attachment_url_to_postid( $base . rawurldecode( substr( $path, strlen( $root ) ) ) );
+			}
+			if ( $id ) {
+				$imgs[ $path ] = $id;
+			}
+		}
+		update_meta_cache( 'post', array_unique( $imgs ) );
+
+		$names = [];
+		foreach ( $this->cls( 'FPO' )->_img_sizes() as $size ) {
+			if ( false === $size['c'] ) {
+				$names[ $size['n'] ] = true;
+			}
+		}
+
+		$pairs  = [];
+		$done   = [];
+		$checks = 0;
+		foreach ( $imgs as $path => $id ) {
+			$meta  = wp_get_attachment_metadata( $id );
+			$dir   = empty( $meta['file'] ) ? '' : ltrim( trailingslashit( dirname( '/' . $meta['file'] ) ), '/' );
+			$files = empty( $meta['sizes'] ) ? [] : array_merge( [ basename( $meta['file'] ) ], wp_list_pluck( $meta['sizes'], 'file' ) );
+			// The page's file must be this attachment's own: a `wp-image-N` class can come with copied content. Each attachment once.
+			if ( isset( $done[ $id ] ) || 0 !== strpos( rawurldecode( $path ), $root . $dir ) || ! in_array( substr( rawurldecode( $path ), strlen( $root . $dir ) ), $files, true ) ) {
+				continue;
+			}
+			$done[ $id ] = true;
+			foreach ( array_intersect_key( $meta['sizes'], $names ) as $size ) {
+				// URL-encoded: a file name may hold `%`, `#`, `?` or spaces.
+				$rel = empty( $size['file'] ) ? '' : str_replace( '%2F', '/', rawurlencode( $dir . $size['file'] ) );
+				$src = $root . $rel;
+				if ( ! $rel || $src === $path ) {
+					continue;
+				}
+				// At most 200 checks, misses included, so a page without copies costs little too.
+				if ( 200 <= $checks++ ) {
+					break 2;
+				}
+				$url = $this->replace_webp( $base . $rel );
+				if ( $url ) {
+					$pairs[ $src ] = [
+						'src' => $src,
+						'url' => (string) wp_parse_url( $url, PHP_URL_PATH ),
+					];
+				}
+			}
+		}
+
+		self::debug( 'FPO fetch: ' . count( $pairs ) . ' existing ' . $this->_sys_format . ' sizes reported [images] ' . count( $imgs ) . ' [lookups] ' . min( $lookups, 20 ) . ' [checks] ' . min( $checks, 200 ) );
+		// `<` escaped, so the JSON cannot close its element.
+		$json = $pairs ? wp_json_encode( [ 'schema' => 1, 'format' => $this->_sys_format, 'existing' => array_values( $pairs ) ], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) : '';
+		return $json ? '<script type="application/json" id="litespeed-fpo-siblings">' . $json . '</script>' : '';
+	}
+
+	/**
 	 * Detect if browser supports next-gen format.
 	 *
 	 * @return bool
@@ -920,15 +1038,12 @@ class Media extends Root {
 			$__placeholder = Placeholder::cls();
 
 			foreach ( $html_list as $k => $v ) {
-				$size = $placeholder_list[ $k ];
-				$src  = $src_list[ $k ];
-
-				$v    = Utility::remove_attr( $v, 'fetchpriority', 'high' );
-				$lazy = $__placeholder->replace( $v, $src, $size );
-				// An unchanged tag means src could not be renamed: keep the original markup untouched.
-				if ( $lazy !== $v ) {
-					$html_list[ $k ] = $lazy;
+				$lazy = Utility::remove_attr( $v, 'fetchpriority', 'high' );
+				// Stays eager: its own `loading="eager"`, or the high priority image (WordPress' LCP pick) when VPI found none.
+				if ( Utility::remove_attr( $v, 'loading', 'eager' ) !== $v || ( $lazy !== $v && ! $this->_vpi_preload_list ) ) {
+					continue;
 				}
+				$html_list[ $k ] = $__placeholder->replace( self::_native_lazy( $lazy ), $src_list[ $k ], $placeholder_list[ $k ] );
 			}
 		}
 
@@ -942,17 +1057,18 @@ class Media extends Root {
 			$html_list_ori = $html_list;
 
 			foreach ( $html_list as $k => $v ) {
-				$snippet     = $cfg_trim_noscript || false !== stripos( $v, '</noscript' ) ? '' : '<noscript>' . $v . '</noscript>';
-				$source_attr = $cfg_js_delay ? 'data-litespeed-src' : 'data-src';
-				$v           = preg_replace_callback( '/\A(<iframe\b' . Utility::HTML_ATTR_PREFIX . ')[' . Utility::HTML_WS . ']+src[' . Utility::HTML_WS . ']*=/i', static function ( $matches ) use ( $source_attr ) {
-					return $matches[1] . ' ' . $source_attr . '=';
-				}, $v, 1, $renamed );
+				if ( ! $cfg_js_delay ) {
+					$html_list[ $k ] = Utility::remove_attr( $v, 'loading', 'eager' ) !== $v ? $v : self::_native_lazy( $v );
+					continue;
+				}
+				$snippet = $cfg_trim_noscript || false !== stripos( $v, '</noscript' ) ? '' : '<noscript>' . $v . '</noscript>';
+				$v       = preg_replace( '/\A(<iframe\b' . Utility::HTML_ATTR_PREFIX . ')[' . Utility::HTML_WS . ']+src[' . Utility::HTML_WS . ']*=/i', '$1 data-litespeed-src=', $v, 1, $renamed );
 				// Only a real src rename may receive the about:blank src; otherwise keep the iframe untouched.
 				if ( null === $v || 1 !== $renamed ) {
 					$html_list[ $k ] = $html_list_ori[ $k ];
 					continue;
 				}
-				$v       = preg_replace( '/\A<iframe\b/i', '<iframe data-lazyloaded="1" src="about:blank"', $v, 1 );
+				$v       = preg_replace( '/\A<iframe\b/i', '<iframe src="about:blank"', $v, 1 );
 				$snippet = $v . $snippet;
 
 				$html_list[ $k ] = $snippet;
@@ -965,19 +1081,22 @@ class Media extends Root {
 			}
 		}
 
-		// Include lazyload lib js and init lazyload.
-		if ( $cfg_lazy || $cfg_iframe_lazy ) {
-			$lazy_lib = '<script data-no-optimize="1">window.lazyLoadOptions=Object.assign({},{threshold:' . (int) apply_filters( 'litespeed_lazyload_threshold', 300 ) . '},window.lazyLoadOptions||{});' . File::read( LSCWP_DIR . self::LIB_FILE_IMG_LAZYLOAD ) . '</script>';
-			if ( $cfg_js_delay ) {
-				// Load JS delay lib.
-				if ( ! defined( 'LITESPEED_JS_DELAY_LIB_LOADED' ) ) {
-					define( 'LITESPEED_JS_DELAY_LIB_LOADED', true );
-					$lazy_lib .= '<script data-no-optimize="1">' . File::read( LSCWP_DIR . Optimize::LIB_FILE_JS_DELAY ) . '</script>';
-				}
-			}
-
-			$this->content = Utility::insert_before_last_tag( $this->content, '</body>', $lazy_lib );
+		// Load JS delay lib for the delayed iframes.
+		if ( $cfg_iframe_lazy && $cfg_js_delay && ! defined( 'LITESPEED_JS_DELAY_LIB_LOADED' ) ) {
+			define( 'LITESPEED_JS_DELAY_LIB_LOADED', true );
+			$this->content = Utility::insert_before_last_tag( $this->content, '</body>', '<script data-no-optimize="1">' . File::read( LSCWP_DIR . Optimize::LIB_FILE_JS_DELAY ) . '</script>' );
 		}
+	}
+
+	/**
+	 * Let the browser lazy load an `<img>` or `<iframe>`.
+	 *
+	 * @since 7.9.6
+	 * @param string $html Element HTML.
+	 * @return string
+	 */
+	private static function _native_lazy( $html ) {
+		return preg_replace( '/\A<(img|iframe)\b/i', '<$1 loading="lazy"', Utility::remove_attr( $html, 'loading' ) );
 	}
 
 	/**
@@ -1450,7 +1569,7 @@ class Media extends Root {
 		$slide_depth = 0;
 		$result      = Utility::html_tokens( $content, function ( $token ) use ( &$slide_tag, &$slide_depth, $replace_srcset ) {
 			$html = $token[0];
-			if ( $slide_depth && preg_match( '~\A</' . $slide_tag . '(?=[\s/>])~i', $html ) ) {
+			if ( $slide_depth && preg_match( '~\A</' . $slide_tag . '(?=[' . Utility::HTML_WS . '/>])~i', $html ) ) {
 				--$slide_depth;
 			}
 
@@ -1471,14 +1590,14 @@ class Media extends Root {
 				if ( $tag === $slide_tag && ( $slide_depth || $attributes ) ) {
 					++$slide_depth;
 				}
-			} elseif ( 1 === $slide_depth && 'a' === $tag ) {
+			} elseif ( $slide_depth && 'a' === $tag ) {
 				$attributes = [ 'href' ];
-			} elseif ( 1 === $slide_depth && 'img' === $tag ) {
+			} elseif ( $slide_depth && 'img' === $tag ) {
 				$attributes = [ 'src', 'data-src', 'data-large_image' ];
 			}
 
 			foreach ( $attributes as $attribute ) {
-				$pattern = '~\A(<[a-z]+' . Utility::HTML_ATTR_PREFIX . '\s+' . $attribute . '\s*=\s*)([\'"])(.*?)\2~is';
+				$pattern = '~\A(<[a-z]+' . Utility::HTML_ATTR_PREFIX . '[' . Utility::HTML_WS . ']+' . $attribute . '[' . Utility::HTML_WS . ']*=[' . Utility::HTML_WS . ']*)([\'"])(.*?)\2~is';
 				$updated = preg_replace_callback( $pattern, function ( $matches ) {
 					$url = $this->replace_webp( $matches[3] );
 					return $url ? $matches[1] . $matches[2] . $url . $matches[2] : $matches[0];

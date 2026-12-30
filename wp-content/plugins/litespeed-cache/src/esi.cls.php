@@ -40,6 +40,19 @@ class ESI extends Root {
 	const WIDGET_O_TTL       = 'widget_ttl';
 
 	/**
+	 * A block theme texturizes its whole template, include tags too: their `&` reach the server as `&#038;`. Read the query back as written,
+	 * first in Core::__construct(), before Vary reads `_control`. `%XX` stays: a `+` in the base64 must stay `%2B`.
+	 *
+	 * @since 7.9.6
+	 */
+	public static function recover_texturized_query() {
+		if ( isset( $_SERVER['QUERY_STRING'] ) && preg_match( '/\A' . self::QS_ACTION . '=.*&(?:#038|amp);/', $_SERVER['QUERY_STRING'] ) ) {
+			$_SERVER['QUERY_STRING'] = preg_replace( '/&(?:#038|amp);/', '&', $_SERVER['QUERY_STRING'] );
+			parse_str( $_SERVER['QUERY_STRING'], $_GET );
+		}
+	}
+
+	/**
 	 * Confructor of ESI
 	 *
 	 * @since  1.2.0
@@ -243,6 +256,7 @@ class ESI extends Root {
 			$cache = $atts['cache'];
 			unset($atts['cache']);
 		}
+		unset( $atts['is_json'] );
 
 		$silence = false;
 		if (!empty($atts['_ls_silence'])) {
@@ -904,8 +918,6 @@ class ESI extends Root {
 	 * @since 1.1.3
 	 */
 	public function load_admin_bar_block( $params ) {
-		global $wp_the_query;
-
 		if (!empty($params['ref'])) {
 			$ref_qs = parse_url($params['ref'], PHP_URL_QUERY);
 			if (!empty($ref_qs)) {
@@ -919,8 +931,8 @@ class ESI extends Root {
 			}
 		}
 
-		// Needed when permalink structure is "Plain"
-		if (!isset($wp_the_query)) {
+		// The main query ran without the page's query vars (e.g. ?page_id=, previews): rerun it so the admin bar matches the page
+		if (!empty($ref_qs_arr)) {
 			wp();
 		}
 

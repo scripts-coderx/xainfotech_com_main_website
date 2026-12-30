@@ -20,6 +20,88 @@ if ( ! function_exists( 'moove_gdpr_get_plugin_directory_url' ) ) :
 	}
 endif;
 
+if ( ! function_exists( 'gdpr_unserialize_text' ) ) :
+	/**
+	 * Read a stored text setting, such as a script field.
+	 *
+	 * Text that looks serialised is stored serialised once more, so it has to be unpacked
+	 * when it is read. These settings only ever hold text: objects are never created, and
+	 * anything that is not text is dropped.
+	 *
+	 * @param mixed $value Stored value.
+	 * @return string
+	 */
+	function gdpr_unserialize_text( $value ) {
+		if ( is_string( $value ) && is_serialized( $value ) ) :
+			$value = @unserialize( trim( $value ), array( 'allowed_classes' => false ) ); // phpcs:ignore
+		endif;
+		return is_scalar( $value ) && ! is_bool( $value ) ? (string) $value : '';
+	}
+endif;
+
+if ( ! function_exists( 'gdpr_is_text_setting' ) ) :
+	/**
+	 * Whether a submitted form field may be stored as a plain text setting.
+	 *
+	 * The settings screens store the fields they do not handle one by one as plain text.
+	 * Settings with a screen and checks of their own must not be changed that way.
+	 *
+	 * @param string $form_key Form field name.
+	 * @return bool
+	 */
+	function gdpr_is_text_setting( $form_key ) {
+		$form_key  = (string) $form_key;
+		$protected = array(
+			'gdin_values',
+			'gsk_values',
+			'moove_gdpr_manage_settings_globally',
+			'moove_gdpr_sync_user_consent',
+			'moove_gdpr_copy_settings',
+		);
+		return ! in_array( $form_key, $protected, true ) && ! preg_match( '/^moove_gdpr_(?!lss_).*_scripts$/', $form_key );
+	}
+endif;
+
+if ( ! function_exists( 'gdpr_sanitize_tracking_id' ) ) :
+	/**
+	 * Keep only the characters a tracking ID can contain, as it is printed inside scripts.
+	 *
+	 * @param mixed $tracking_id Tracking ID.
+	 * @return string
+	 */
+	function gdpr_sanitize_tracking_id( $tracking_id ) {
+		return is_scalar( $tracking_id ) ? trim( preg_replace( '/[^A-Za-z0-9_.,:&=\/ -]/', '', (string) $tracking_id ) ) : '';
+	}
+endif;
+
+if ( ! function_exists( 'gdpr_current_user_can_manage_network' ) ) :
+	/**
+	 * Whether the current user may change the settings of other sites in the network.
+	 *
+	 * @return bool
+	 */
+	function gdpr_current_user_can_manage_network() {
+		return current_user_can( apply_filters( 'gdpr_network_settings_cap', 'manage_network_options' ) );
+	}
+endif;
+
+if ( ! function_exists( 'gdpr_get_trusted_package_url' ) ) :
+	/**
+	 * Download link of the add-on, or an empty string if it does not point to our shop.
+	 *
+	 * @param mixed $package Download link sent by the licence server.
+	 * @return string
+	 */
+	function gdpr_get_trusted_package_url( $package ) {
+		$allowed_hosts = apply_filters( 'gdpr_addon_package_hosts', array( wp_parse_url( MOOVE_SHOP_URL, PHP_URL_HOST ) ) );
+		$package_host  = is_string( $package ) ? wp_parse_url( $package, PHP_URL_HOST ) : false;
+		if ( ! $package_host || ! in_array( strtolower( $package_host ), array_map( 'strtolower', array_filter( (array) $allowed_hosts ) ), true ) ) :
+			return '';
+		endif;
+		return set_url_scheme( $package, wp_parse_url( MOOVE_SHOP_URL, PHP_URL_SCHEME ) );
+	}
+endif;
+
 if ( ! function_exists( 'gdpr_get_admin_submenu_items' ) ) :
 	/**
 	 * Admin Sub Menu
@@ -186,6 +268,10 @@ if ( ! function_exists( 'gdpr_get_integration_modules' ) ) :
 			endif;
 			// A module that registered itself is, by definition, usable.
 			$integration_modules[ $_gdin_slug ]['available'] = true;
+
+			if ( isset( $integration_modules[ $_gdin_slug ]['tacking_id'] ) ) :
+				$integration_modules[ $_gdin_slug ]['tacking_id'] = gdpr_sanitize_tracking_id( $integration_modules[ $_gdin_slug ]['tacking_id'] );
+			endif;
 		endforeach;
 
 		/**
@@ -529,6 +615,7 @@ function gdpr_get_logo_details( $image_url, $options = array() ) {
 					$gdpr_default_content                       = new Moove_GDPR_Content();
 					$option_name                                = $gdpr_default_content->moove_gdpr_get_option_name();
 					$gdpr_options                               = get_option( $option_name );
+					$gdpr_options                               = is_array( $gdpr_options ) ? $gdpr_options : array();
 					$gdpr_options['moove_gdpr_company_logo_id'] = $attachment_id;
 					update_option( $option_name, $gdpr_options );
 				endif;

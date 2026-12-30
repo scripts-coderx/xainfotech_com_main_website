@@ -284,11 +284,11 @@ class Base extends Root {
 	const O_QC_CNAME             = 'qc-cname';
 
 	// -------------------------------------------------- ##
-	// --------------      OptimaX      ----------------- ##
+	// --------------      FPO      ----------------- ##
 	// -------------------------------------------------- ##
-	const O_OPTIMAX      = 'optimax';
-	const O_OPTIMAX_CRON = 'optimax-cron';
-	const O_OPTIMAX_EXC  = 'optimax-exc';
+	const O_FPO      = 'fpo';
+	const O_FPO_CRON = 'fpo-cron';
+	const O_FPO_EXC  = 'fpo-exc';
 
 	const NETWORK_O_USE_PRIMARY = 'use_primary_settings';
 
@@ -333,6 +333,7 @@ class Base extends Root {
 		self::O_CACHE_EXC_TAG,
 		self::O_CRAWLER,
 		self::O_CRAWLER_SITEMAP,
+		self::O_CRAWLER_COOKIES,
 		self::O_CDN,
 		self::O_CDN_ORI,
 		self::O_CDN_ORI_DIR,
@@ -569,6 +570,10 @@ class Base extends Root {
 
 		self::O_QC_NAMESERVERS => '',
 		self::O_QC_CNAME => '',
+
+		self::O_FPO => false,
+		self::O_FPO_CRON => false,
+		self::O_FPO_EXC => [],
 
 		self::DEBUG_TMP_DISABLE => 0,
 	];
@@ -957,6 +962,7 @@ class Base extends Root {
 			// self::O_OPTM_CSS_EXC     => 'uri', // Need to comment out for inline & external CSS
 			// self::O_OPTM_JS_EXC          => 'uri',
 			self::O_OPTM_EXC => 'relative',
+			self::O_FPO_EXC => 'relative',
 			self::O_OPTM_CCSS_SEP_URI => 'uri',
 			// self::O_OPTM_JS_DEFER_EXC    => 'uri',
 			self::O_OPTM_DNS_PREFETCH => 'domain',
@@ -986,6 +992,7 @@ class Base extends Root {
 		$check_ids = [
 			self::O_MEDIA_LAZY_URI_EXC,
 			self::O_OPTM_EXC,
+			self::O_FPO_EXC,
 			self::O_CACHE_PRIV_URI,
 			self::O_PURGE_TIMED_URLS,
 			self::O_CACHE_FORCE_URI,
@@ -1104,7 +1111,7 @@ class Base extends Root {
 	/**
 	 * Save CSS content (UCSS/CCSS) to file and register in DB.
 	 *
-	 * Shared by UCSS, CSS, and Optimax classes.
+	 * Shared by UCSS, CSS, and FPO classes.
 	 *
 	 * @since 7.8
 	 *
@@ -1125,7 +1132,8 @@ class Base extends Root {
 		$css = File::remove_zero_space( $css );
 		self::debug2( 'con: ', $css );
 
-		if ( '/*' === substr( $css, 0, 2 ) && '*/' === substr( $css, -2 ) ) {
+		// An empty CCSS is the "no critical CSS for this page" marker, not an error.
+		if ( '' !== $css && ! File::css_has_rules( $css ) ) {
 			self::debug( '❌ empty ' . $type . ' [content] ' . $css );
 		}
 

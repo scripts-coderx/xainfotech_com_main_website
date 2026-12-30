@@ -141,7 +141,7 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 					endif;
 					$buttons_order             = $buttons_order ? $buttons_order : $allowed_values;
 					$gdpr_options[ $form_key ] = json_encode( $buttons_order ); // phpcs:ignore
-				elseif ( ! in_array( $form_key, $restricted_keys ) ) : // phpcs:ignore
+				elseif ( ! in_array( $form_key, $restricted_keys ) && gdpr_is_text_setting( $form_key ) ) : // phpcs:ignore
 					$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 					$gdpr_options[ $form_key ] = $value;
 				endif;
@@ -189,7 +189,7 @@ $gdpr_cb_show_mobile = isset( $gdpr_options['gdpr_cb_show_mobile'] ) && intval( 
 			<tr class="moove_gdpr_table_form_holder">
 				<th colspan="2" scope="row">
 					<?php
-					$content = isset( $gdpr_options[ 'moove_gdpr_info_bar_content' . $wpml_lang ] ) && $gdpr_options[ 'moove_gdpr_info_bar_content' . $wpml_lang ] ? maybe_unserialize( $gdpr_options[ 'moove_gdpr_info_bar_content' . $wpml_lang ] ) : false;
+					$content = isset( $gdpr_options[ 'moove_gdpr_info_bar_content' . $wpml_lang ] ) && $gdpr_options[ 'moove_gdpr_info_bar_content' . $wpml_lang ] ? gdpr_unserialize_text( $gdpr_options[ 'moove_gdpr_info_bar_content' . $wpml_lang ] ) : false;
 					if ( ! $content ) :
 						$_content  = '<p>' . esc_html__( 'We are using cookies to give you the best experience on our website.', 'gdpr-cookie-compliance' ) . '</p>';
 						$_content .= '<p>' . sprintf( esc_html__( 'You can find out more about which cookies we are using or switch them off in {%1$s}settings{/%2$s}.', 'gdpr-cookie-compliance' ), 'setting', 'setting' ) . '</p>'; // phpcs:ignore

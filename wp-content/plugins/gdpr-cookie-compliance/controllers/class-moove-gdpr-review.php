@@ -75,7 +75,7 @@ class Moove_GDPR_Review {
 			'success' => false,
 			'message' => 'Invalid request!',
 		);
-		if ( $nonce && wp_verify_nonce( $nonce, 'gdpr_cc_dismiss_nonce_field' ) && current_user_can( apply_filters( 'gdpr_options_page_cap', 'manage_options' ) ) ) :
+		if ( in_array( $type, array( '', '_p' ), true ) && $nonce && wp_verify_nonce( $nonce, 'gdpr_cc_dismiss_nonce_field' ) && current_user_can( apply_filters( 'gdpr_options_page_cap', 'manage_options' ) ) ) :
 			$user = wp_get_current_user();
 			if ( $user && isset( $user->ID ) ) :
 				$dismiss_3m = update_user_meta( $user->ID, 'gdpr_cc_dismiss_stamp' . $type, strtotime( '+3 months' ) );
@@ -227,9 +227,6 @@ class Moove_GDPR_Review {
 						action: 'gdpr_cc_dismiss_review_notice',
 						type: '_p',
 						nonce: $('#gdpr_cc_dismiss_nonce').val(),
-					},
-					function( msg ) {
-						console.warn(msg);
 					}
 					);
 				}
@@ -249,9 +246,6 @@ class Moove_GDPR_Review {
 						action: 'gdpr_cc_dismiss_review_notice',
 						type: '',
 						nonce: $('#gdpr_cc_dismiss_nonce').val(),
-					},
-					function( msg ) {
-						console.warn(msg);
 					}
 					);
 				}

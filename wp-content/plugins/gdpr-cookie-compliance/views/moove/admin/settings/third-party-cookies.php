@@ -52,7 +52,7 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 					$gdpr_options[ $form_key ] = maybe_serialize( $value );
 					update_option( $option_name, $gdpr_options );
 					$gdpr_options = get_option( $option_name );
-				elseif ( 'moove_gdpr_third_party_cookies_enable' !== $form_key && 'moove_gdpr_third_party_cookies_enable_first_visit' !== $form_key ) :
+				elseif ( 'moove_gdpr_third_party_cookies_enable' !== $form_key && 'moove_gdpr_third_party_cookies_enable_first_visit' !== $form_key && gdpr_is_text_setting( $form_key ) ) :
 					$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 					$gdpr_options[ $form_key ] = $value;
 					update_option( $option_name, $gdpr_options );
@@ -181,9 +181,9 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_performance_cookies_tab_title' . 
 						<tr class="moove_gdpr_third_party_header_scripts">
 							<td scope="row" colspan="2" style="padding: 20px 0;">
 								<?php
-								$content = isset( $gdpr_options['moove_gdpr_third_party_header_scripts'] ) && $gdpr_options['moove_gdpr_third_party_header_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_third_party_header_scripts'] ) : '';
+								$content = isset( $gdpr_options['moove_gdpr_third_party_header_scripts'] ) && $gdpr_options['moove_gdpr_third_party_header_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_third_party_header_scripts'] ) : '';
 								?>
-								<textarea name="moove_gdpr_third_party_header_scripts" id="moove_gdpr_third_party_header_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+								<textarea name="moove_gdpr_third_party_header_scripts" id="moove_gdpr_third_party_header_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 								<div class="gdpr-code"></div>
 								<!--  .gdpr-code -->
 								<p class="description" id="moove_gdpr_third_party_header_scripts-description">
@@ -203,9 +203,9 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_performance_cookies_tab_title' . 
 						<tr class="moove_gdpr_third_party_body_scripts">
 							<td scope="row" colspan="2" style="padding: 20px 0;">
 								<?php
-									$content = isset( $gdpr_options['moove_gdpr_third_party_body_scripts'] ) && $gdpr_options['moove_gdpr_third_party_body_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_third_party_body_scripts'] ) : '';
+									$content = isset( $gdpr_options['moove_gdpr_third_party_body_scripts'] ) && $gdpr_options['moove_gdpr_third_party_body_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_third_party_body_scripts'] ) : '';
 								?>
-								<textarea name="moove_gdpr_third_party_body_scripts" id="moove_gdpr_third_party_body_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+								<textarea name="moove_gdpr_third_party_body_scripts" id="moove_gdpr_third_party_body_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 								<div class="gdpr-code"></div>
 								<!--  .gdpr-code -->
 								<p class="description" id="moove_gdpr_third_party_body_scripts-description">
@@ -225,9 +225,9 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_performance_cookies_tab_title' . 
 						<tr class="moove_gdpr_third_party_footer_scripts">
 							<td scope="row" colspan="2" style="padding: 20px 0;">
 								<?php
-									$content = isset( $gdpr_options['moove_gdpr_third_party_footer_scripts'] ) && $gdpr_options['moove_gdpr_third_party_footer_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_third_party_footer_scripts'] ) : '';
+									$content = isset( $gdpr_options['moove_gdpr_third_party_footer_scripts'] ) && $gdpr_options['moove_gdpr_third_party_footer_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_third_party_footer_scripts'] ) : '';
 								?>
-								<textarea name="moove_gdpr_third_party_footer_scripts" id="moove_gdpr_third_party_footer_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+								<textarea name="moove_gdpr_third_party_footer_scripts" id="moove_gdpr_third_party_footer_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 								<div class="gdpr-code"></div>
 								<!--  .gdpr-code -->
 								<p class="description" id="moove_gdpr_third_party_footer_scripts-description">

@@ -2,10 +2,10 @@
 /**
  * Moove_GDPR_Cache_Purge File Doc Comment
  *
- * Clears page caches and optimisation caches when the GDPR settings are saved. Cached
- * pages hold the banner markup, the plugin settings printed into the page and the
- * blocked iframes, so without this a change only reaches visitors once the cache
- * expires or is cleared by hand.
+ * Clears page caches and optimisation caches when the GDPR settings are saved, and once
+ * after the plugin version changes. Cached pages hold the banner markup, the plugin
+ * settings printed into the page and the blocked iframes, so without this a change only
+ * reaches visitors once the cache expires or is cleared by hand.
  *
  * @category Moove_GDPR_Cache_Purge
  * @package   gdpr-cookie-compliance
@@ -25,24 +25,63 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Moove_GDPR_Cache_Purge {
 	/**
+	 * Option holding the plugin version the caches were last cleared for.
+	 */
+	const VERSION_OPTION = 'gdpr_cc_cache_version';
+
+	/**
 	 * Construct function
 	 */
 	public function __construct() {
 		// Late, so the caches are cleared after every other save handler has written its settings.
 		add_action( 'gdpr_cookie_filter_settings', array( &$this, 'purge' ), 99 );
+
+		// Once the cache plugins are loaded, and before the page is built, so it is cached with the new files.
+		add_action( 'wp_loaded', array( &$this, 'purge_after_version_change' ) );
 	}
 
 	/**
-	 * Whether caches are cleared when the settings are saved.
+	 * Clear the caches once after the plugin version changes.
+	 *
+	 * Optimisation plugins can keep serving their copy of the previous version's script.
+	 * With markup from the new version that breaks the Cookie Settings Screen: scripts
+	 * older than 5.3.2 cannot open it when "Load on demand" is on.
+	 *
+	 * Compares versions rather than hooking into the updater, so updates by FTP, Git or
+	 * WP-CLI are covered too, and each site in a network clears its own caches.
+	 *
+	 * @return void
+	 */
+	public function purge_after_version_change() {
+		if ( MOOVE_GDPR_VERSION === get_option( self::VERSION_OPTION ) ) :
+			return;
+		endif;
+
+		// After an automatic update WordPress loads the home page to look for errors, and puts the
+		// old version back if that takes too long. Leave the clearing to the next request.
+		if ( isset( $_REQUEST['wp_scrape_key'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		endif;
+
+		// False when another request has just stored the version, or when it cannot be stored:
+		// either way, clearing here would repeat the same purge.
+		if ( update_option( self::VERSION_OPTION, MOOVE_GDPR_VERSION ) ) :
+			$this->purge();
+		endif;
+	}
+
+	/**
+	 * Whether caches are cleared when the settings are saved or the plugin version changes.
 	 *
 	 * @return bool
 	 */
 	public static function is_enabled() {
 		/**
-		 * Lets a site keep its caches when the settings are saved, for example where a
-		 * full purge is costly and the cache is cleared on a schedule instead.
+		 * Lets a site keep its caches when the settings are saved or the plugin version
+		 * changes, for example where a full purge is costly and the cache is cleared on a
+		 * schedule instead.
 		 *
-		 * @param bool $enabled Whether to clear caches on save.
+		 * @param bool $enabled Whether to clear caches.
 		 */
 		return (bool) apply_filters( 'gdpr_cc_purge_cache_on_save', true );
 	}
@@ -66,7 +105,7 @@ class Moove_GDPR_Cache_Purge {
 		endif;
 
 		// WP-Optimize is often used for database clean-up alone, so only when its caching is switched on.
-		$wpo_page_cache = function_exists( 'WP_Optimize' ) ? WP_Optimize()->get_page_cache() : null;
+		$wpo_page_cache = function_exists( 'WP_Optimize' ) && method_exists( WP_Optimize(), 'get_page_cache' ) ? WP_Optimize()->get_page_cache() : null;
 		$wpo_page_cache = $wpo_page_cache && $wpo_page_cache->is_enabled() ? $wpo_page_cache : null;
 		$wpo_minify     = class_exists( 'WP_Optimize_Minify_Cache_Functions' ) && function_exists( 'wp_optimize_minify_config' ) && wp_optimize_minify_config()->get( 'enabled' );
 		if ( $wpo_page_cache || $wpo_minify ) :
@@ -95,7 +134,7 @@ class Moove_GDPR_Cache_Purge {
 
 		if ( has_action( 'litespeed_purge_all' ) ) :
 			$caches['LiteSpeed Cache'] = function () {
-				do_action( 'litespeed_purge_all', 'GDPR Cookie Compliance settings saved' );
+				do_action( 'litespeed_purge_all', 'GDPR Cookie Compliance settings saved or plugin updated' );
 			};
 		endif;
 
@@ -104,9 +143,9 @@ class Moove_GDPR_Cache_Purge {
 			$caches['NitroPack'] = function () {
 				// Light purge keeps the optimised images, as NitroPack does itself when Elementor settings change.
 				if ( defined( 'NitroPack\SDK\PurgeType::LIGHT_PURGE' ) ) :
-					nitropack_sdk_purge( null, null, 'GDPR Cookie Compliance settings saved', \NitroPack\SDK\PurgeType::LIGHT_PURGE );
+					nitropack_sdk_purge( null, null, 'GDPR Cookie Compliance settings saved or plugin updated', \NitroPack\SDK\PurgeType::LIGHT_PURGE );
 				else :
-					nitropack_sdk_purge( null, null, 'GDPR Cookie Compliance settings saved' );
+					nitropack_sdk_purge( null, null, 'GDPR Cookie Compliance settings saved or plugin updated' );
 				endif;
 			};
 		endif;
@@ -165,10 +204,10 @@ class Moove_GDPR_Cache_Purge {
 	}
 
 	/**
-	 * Clear every cache found, after the settings are saved.
+	 * Clear every cache found.
 	 *
-	 * A failing cache plugin is skipped rather than breaking the settings page, as the
-	 * settings themselves are already saved by this point.
+	 * A failing cache plugin is skipped rather than breaking the request, as the settings
+	 * or the new version are already saved by this point.
 	 *
 	 * @return void
 	 */
@@ -177,7 +216,14 @@ class Moove_GDPR_Cache_Purge {
 			return;
 		endif;
 
-		foreach ( self::get_caches() as $clear_cache ) :
+		try {
+			$caches = self::get_caches();
+		} catch ( Throwable $e ) {
+			// A cache plugin that does not work as expected here must not break the page.
+			$caches = array();
+		}
+
+		foreach ( $caches as $clear_cache ) :
 			try {
 				call_user_func( $clear_cache );
 			} catch ( Throwable $e ) {

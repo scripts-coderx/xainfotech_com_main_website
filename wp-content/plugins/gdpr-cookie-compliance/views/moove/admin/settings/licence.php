@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $is_bulk_view = false;
 if ( function_exists( 'is_multisite' ) && is_multisite() ) :
-	$is_bulk_view = isset( $_GET['view'] );
+	$is_bulk_view = isset( $_GET['view'] ) && gdpr_current_user_can_manage_network();
 endif;
 
 $gdpr_default_content = new Moove_GDPR_Content();

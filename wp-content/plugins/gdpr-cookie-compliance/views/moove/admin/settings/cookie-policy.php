@@ -36,7 +36,7 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 					$gdpr_options[ $form_key . $wpml_lang ] = $value;
 					update_option( $option_name, $gdpr_options );
 					$gdpr_options = get_option( $option_name );
-				elseif ( 'moove_gdpr_cookie_policy_enable' !== $form_key ) :
+				elseif ( 'moove_gdpr_cookie_policy_enable' !== $form_key && gdpr_is_text_setting( $form_key ) ) :
 					$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 					$gdpr_options[ $form_key ] = $value;
 					update_option( $option_name, $gdpr_options );

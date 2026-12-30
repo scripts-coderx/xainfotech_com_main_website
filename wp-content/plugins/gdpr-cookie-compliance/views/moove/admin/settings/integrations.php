@@ -50,10 +50,10 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 			$advanced_allowed    = isset( $gdpr_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $gdpr_options['moove_gdpr_advanced_cookies_enable'] ) === 1;
 			foreach ( $_POST['gdpr_integrations'] as $_gdin_slug ) : // phpcs:ignore
 				$gdin_slug   = sanitize_text_field( wp_unslash( $_gdin_slug ) );
-				$tracking_id = isset( $_POST[ 'gdpr_integrations_' . $gdin_slug . '_id' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'gdpr_integrations_' . $gdin_slug . '_id' ] ) ) : false;
+				$tracking_id = isset( $_POST[ 'gdpr_integrations_' . $gdin_slug . '_id' ] ) ? gdpr_sanitize_tracking_id( sanitize_text_field( wp_unslash( $_POST[ 'gdpr_integrations_' . $gdin_slug . '_id' ] ) ) ) : false;
 
-				// A locked premium teaser must never be persisted, whatever was posted.
-				if ( isset( $gdin_known_modules[ $gdin_slug ] ) && empty( $gdin_known_modules[ $gdin_slug ]['available'] ) ) :
+				// A locked premium teaser or an unknown module must never be persisted, whatever was posted.
+				if ( empty( $gdin_known_modules[ $gdin_slug ]['available'] ) ) :
 					continue;
 				endif;
 

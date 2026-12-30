@@ -11,6 +11,20 @@
  * ======================================================================== */
 (function($) {
 
+  /**
+   * Debug log: prints to the console only when the page URL has the gdpr_dbg parameter.
+   */
+  function gdpr_cc_log( log ) {
+    try {
+      var urlParams = new URLSearchParams(window.location.search);
+      if ( urlParams.has('gdpr_dbg') ) {
+        console.warn( log );
+      }
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+
   // Domains a cookie has to be expired on, besides host-only. Mirrors
   // Moove_GDPR_Controller::moove_gdpr_get_cookie_domains() so both removal methods agree.
   function gdpr_get_cookie_domains( name, host ) {
@@ -129,17 +143,6 @@
         });
         // The control that opened the settings modal, so focus can be handed back on close.
         var gdpr_modal_return_focus = null;
-
-        function gdpr_cc_log( log ) {
-          try {
-            var urlParams = new URLSearchParams(window.location.search);
-            if ( urlParams.has('gdpr_dbg') ) {
-              console.warn( log );
-            }
-          } catch (e) {
-            console.warn(e);
-          }
-        }
 
         /**
          * postscribe() with an error handler that does not throw.
@@ -348,7 +351,38 @@
 
         function gdpr_remove_iframe_restrictions() {
           $(document).find("iframe[data-gdpr-iframesrc]").each(function(){
-            $(this).attr('src',$(this).attr('data-gdpr-iframesrc'));
+            var iframe   = $(this);
+            var original = iframe.attr('data-gdpr-iframesrc');
+
+            // Already showing. Setting the same address again would load it again.
+            if ( iframe.attr('src') === original ) {
+              return;
+            }
+
+            // Kept so that the placeholder can be put back if consent is withdrawn without a reload.
+            if ( ! iframe.data('gdpr-placeholder') ) {
+              iframe.data( 'gdpr-placeholder', iframe.attr('src') );
+            }
+            iframe.attr( 'src', original );
+          });
+        }
+
+        /**
+         * Puts the "blocked" placeholder back into the iframes shown in this page, when the
+         * category they follow is withdrawn without a reload.
+         */
+        function gdpr_restore_iframe_restrictions() {
+          $(document).find("iframe[data-gdpr-iframesrc]").each(function(){
+            var placeholder = $(this).data('gdpr-placeholder');
+
+            // Shown by the add-on's script, which builds the same address.
+            if ( ! placeholder ) {
+              placeholder = moove_frontend_gdpr_scripts.ajaxurl + '?action=gdpr_iframe_blocker&src=' + encodeURIComponent( $(this).attr('data-gdpr-iframesrc') );
+            }
+
+            if ( $(this).attr('src') !== placeholder ) {
+              $(this).attr( 'src', placeholder );
+            }
           });
         }
 
@@ -405,11 +439,60 @@
           return Object.keys( ids );
         }
 
+        // GA4 measurement IDs switched off in this page by a withdrawal. Only these are switched
+        // back on: a site can set Google's opt-out flag itself, for example for its own staff.
+        var gdpr_ga_disabled_ids = [];
+
+        /**
+         * The Google consent signals that follow the given cookie categories, all set to the
+         * same value. The category -> signal mapping matches the Consent Mode v2 snippets in
+         * class-moove-gdpr-content.php.
+         *
+         * @param {Array} categories Cookie category keys.
+         * @param {string} value 'granted' or 'denied'.
+         */
+        function gdpr_google_consent_signals( categories, value ) {
+          var signal_cats = gdpr_consent_signal_cats();
+          var update      = {};
+
+          if ( categories.indexOf( signal_cats.analytics ) !== -1 ) {
+            update.analytics_storage = value;
+          }
+
+          if ( categories.indexOf( signal_cats.ads ) !== -1 ) {
+            update.ad_storage         = value;
+            update.ad_user_data       = value;
+            update.ad_personalization = value;
+          }
+
+          if ( categories.indexOf( 'preference' ) !== -1 ) {
+            update.personalization_storage = value;
+          }
+
+          if ( categories.indexOf( 'strict' ) !== -1 ) {
+            update.functionality_storage = value;
+            update.security_storage      = value;
+          }
+
+          return update;
+        }
+
+        function gdpr_push_google_consent( update ) {
+          // Consent commands must reach the dataLayer as an arguments object, the way
+          // gtag() pushes them: GTM ignores the same values pushed as an array.
+          if ( window.dataLayer && ! $.isEmptyObject( update ) ) {
+            (function() {
+              window.dataLayer.push( arguments );
+            })( 'consent', 'update', update );
+            gdpr_cc_log( 'consent update: ' + JSON.stringify( update ) );
+          }
+        }
+
         /**
          * Stops the Google tags already running in this page when consent is withdrawn.
          *
-         * Withdrawal reloads the page, and the reloaded page no longer loads what was
-         * withdrawn. Until then the tags in this page keep the consent they started with,
+         * Withdrawal reloads the page, unless the site has switched that off, and the next
+         * page no longer loads what was withdrawn. Until then the tags in this page keep the consent they started with,
          * and can still send hits - including the one Google Analytics sends as the page
          * is left. A denied consent update alone does not stop them, as Google's tags
          * carry on with cookieless pings. So Google Analytics is switched off with
@@ -417,50 +500,118 @@
          * signals are updated to denied for the other Google tags (Ads).
          *
          * Only denied values are sent: the signals of the categories the visitor kept
-         * are left as they are. The category -> signal mapping matches the Consent Mode
-         * v2 snippets in class-moove-gdpr-content.php.
+         * are left as they are.
          *
          * @param {Array} withdrawn Cookie category keys the visitor has just withdrawn.
          */
         function gdpr_stop_withdrawn_google_tags( withdrawn ) {
-          var signal_cats = gdpr_consent_signal_cats();
-          var update      = {};
-
           try {
-            if ( withdrawn.indexOf( signal_cats.analytics ) !== -1 ) {
+            if ( withdrawn.indexOf( gdpr_consent_signal_cats().analytics ) !== -1 ) {
               gdpr_ga4_measurement_ids().forEach(function( id ) {
-                window['ga-disable-' + id] = true;
+                if ( window['ga-disable-' + id] !== true ) {
+                  window['ga-disable-' + id] = true;
+                  gdpr_ga_disabled_ids.push( id );
+                }
                 gdpr_cc_log( 'ga-disable: ' + id );
               });
-              update.analytics_storage = 'denied';
             }
 
-            if ( withdrawn.indexOf( signal_cats.ads ) !== -1 ) {
-              update.ad_storage         = 'denied';
-              update.ad_user_data       = 'denied';
-              update.ad_personalization = 'denied';
-            }
-
-            if ( withdrawn.indexOf( 'preference' ) !== -1 ) {
-              update.personalization_storage = 'denied';
-            }
-
-            if ( withdrawn.indexOf( 'strict' ) !== -1 ) {
-              update.functionality_storage = 'denied';
-              update.security_storage      = 'denied';
-            }
-
-            // Consent commands must reach the dataLayer as an arguments object, the way
-            // gtag() pushes them: GTM ignores the same values pushed as an array.
-            if ( window.dataLayer && ! $.isEmptyObject( update ) ) {
-              (function() {
-                window.dataLayer.push( arguments );
-              })( 'consent', 'update', update );
-              gdpr_cc_log( 'consent update: ' + JSON.stringify( update ) );
-            }
+            gdpr_push_google_consent( gdpr_google_consent_signals( withdrawn, 'denied' ) );
           } catch ( e ) {
-            // The reload that follows must still happen.
+            // What follows, the reload above all, must still happen.
             gdpr_cc_log( 'error in gdpr_stop_withdrawn_google_tags: ' + e );
+          }
+        }
+
+        /**
+         * Counterpart to gdpr_stop_withdrawn_google_tags(), for a category that was withdrawn
+         * without a reload and is accepted again in the same page. Its scripts are still in
+         * the page and are not added twice, so the Consent Mode update they carry does not run
+         * again. No 'cookie_consent_update' event either: tags bound to it have already fired.
+         *
+         * @param {Array} accepted Cookie category keys the visitor has accepted again.
+         */
+        function gdpr_resume_google_tags( accepted ) {
+          try {
+            if ( accepted.indexOf( gdpr_consent_signal_cats().analytics ) !== -1 ) {
+              gdpr_ga_disabled_ids.forEach(function( id ) {
+                window['ga-disable-' + id] = false;
+              });
+              gdpr_ga_disabled_ids = [];
+            }
+
+            gdpr_push_google_consent( gdpr_google_consent_signals( accepted, 'granted' ) );
+          } catch ( e ) {
+            gdpr_cc_log( 'error in gdpr_resume_google_tags: ' + e );
+          }
+        }
+
+        /**
+         * Sends Microsoft Clarity the visitor's current choices. Clarity runs on every page and
+         * only follows this signal, so without a reload it has to be told. See
+         * gdpr_clarity_consent_snippet() in class-moove-gdpr-content.php.
+         */
+        function gdpr_update_clarity_consent( cookies ) {
+          var clarity_cat = moove_frontend_gdpr_scripts.clarity_consent;
+          var state       = function( category ) {
+            return parseInt( cookies[ category ] ) === 1 ? 'granted' : 'denied';
+          };
+
+          if ( ! clarity_cat || clarity_cat === 'none' || typeof window.clarity !== 'function' ) {
+            return;
+          }
+
+          try {
+            window.clarity( 'consentv2', {
+              ad_Storage: state( gdpr_consent_signal_cats().ads ),
+              analytics_Storage: state( clarity_cat )
+            } );
+          } catch ( e ) {
+            gdpr_cc_log( 'error in gdpr_update_clarity_consent: ' + e );
+          }
+        }
+
+        // Categories withdrawn in this page without a reload, and not accepted again since.
+        var gdpr_withdrawn_in_page = {};
+
+        /**
+         * Applies a change of consent to this page when it is not reloaded on withdrawal.
+         *
+         * Scripts that have already run cannot be removed from a page. The ones that listen to
+         * a consent signal are told, blocked iframes are blocked again, and everything else
+         * stops with the next page, which no longer loads it.
+         *
+         * @param {Array} withdrawn Cookie category keys that are no longer accepted.
+         * @param {Object} cookies The visitor's current choices.
+         */
+        function gdpr_apply_consent_without_reload( withdrawn, cookies ) {
+          var stopped = withdrawn.filter(function( category ) {
+            return ! gdpr_withdrawn_in_page[ category ];
+          });
+          var resumed = Object.keys( gdpr_withdrawn_in_page ).filter(function( category ) {
+            return parseInt( cookies[ category ] ) === 1;
+          });
+
+          stopped.forEach(function( category ) {
+            gdpr_withdrawn_in_page[ category ] = true;
+          });
+          resumed.forEach(function( category ) {
+            delete gdpr_withdrawn_in_page[ category ];
+          });
+
+          if ( stopped.length > 0 ) {
+            gdpr_stop_withdrawn_google_tags( stopped );
+            if ( typeof moove_frontend_gdpr_scripts.ifbc !== 'undefined' && stopped.indexOf( moove_frontend_gdpr_scripts.ifbc ) !== -1 ) {
+              gdpr_restore_iframe_restrictions();
+            }
+          }
+
+          if ( resumed.length > 0 ) {
+            gdpr_resume_google_tags( resumed );
+          }
+
+          if ( stopped.length > 0 || resumed.length > 0 ) {
+            gdpr_update_clarity_consent( cookies );
           }
         }
 
@@ -518,30 +669,30 @@
 
             if ( initial_cookies ) {
               if ( parseInt(current_cookies.strict) - parseInt(initial_cookies.strict) < 0 ) {
-                reload_page = true;
                 withdrawn.push( 'strict' );
               }
               if ( parseInt(current_cookies.thirdparty) - parseInt(initial_cookies.thirdparty) < 0 ) {
-                reload_page = true;
                 withdrawn.push( 'thirdparty' );
               }
 
               if ( parseInt(current_cookies.advanced) - parseInt(initial_cookies.advanced) < 0 ) {
-                reload_page = true;
                 withdrawn.push( 'advanced' );
               }
 
               if ( parseInt(current_cookies.performance) - parseInt(initial_cookies.performance) < 0 ) {
-                reload_page = true;
                 withdrawn.push( 'performance' );
               }
 
               if ( parseInt(current_cookies.preference) - parseInt(initial_cookies.preference) < 0 ) {
-                reload_page = true;
                 withdrawn.push( 'preference' );
               }
             }
 
+          }
+
+          // On unless the gdpr_reload_on_withdrawal filter switches it off. Force Reload covers every change, so it wins.
+          if ( withdrawn.length > 0 && moove_frontend_gdpr_scripts.reload_on_withdrawal !== 'false' ) {
+            reload_page = true;
           }
 
           if ( reload_page ) {
@@ -614,6 +765,8 @@
               }
             }                      
           } else {
+            gdpr_apply_consent_without_reload( withdrawn, current_cookies );
+
             var cookies_to_load = moove_gdpr_read_cookie('moove_gdpr_popup');
             gdpr_cc_log('dbg - inject - 4');
             moove_gdpr_inject_scripts_on_load(cookies_to_load);
@@ -630,7 +783,13 @@
           if ( cookies ) {
             gdpr_switchers_state = cookies;
             gdpr_save_analytics( 'script_inject', cookies );
-            if ( parseInt( cookies.strict ) === 1 ) {
+
+            // "Always enabled" locks the strictly necessary switch on, so a choice to turn it off,
+            // stored before the site changed that setting, no longer applies.
+            var default_strict = parseInt( moove_frontend_gdpr_scripts.enabled_default.strict );
+            var strict_locked  = default_strict === 2 || default_strict === 3;
+
+            if ( parseInt( cookies.strict ) === 1 || strict_locked ) {
               if ( ! $('#moove_gdpr_strict_cookies').is(':checked') ) {
 
                 $('#moove_gdpr_strict_cookies').prop('checked', true).trigger('change'); // + 131022
@@ -655,7 +814,8 @@
               gdpr_wp_set_consent( 'functional', 'allow' );
             } else {
               if ( $('#moove_gdpr_strict_cookies').is(':checked') ) {
-                $('#moove_gdpr_strict_cookies').prop('checked',true).trigger('change'); // + 131022
+                // Has to show as off: the switches below are disabled until it is turned on.
+                $('#moove_gdpr_strict_cookies').prop('checked',false).trigger('change'); // + 131022
 
                 $('#third_party_cookies fieldset, #third_party_cookies .gdpr-cc-form-fieldset').addClass('fl-disabled').closest('.moove-gdpr-status-bar').removeClass('checkbox-selected');
                 $('#moove_gdpr_performance_cookies').prop('disabled',true).prop('checked',false);
@@ -736,6 +896,11 @@
             }
 
             $('input[data-name="moove_gdpr_performance_cookies"]').prop('checked',$('#moove_gdpr_performance_cookies').is(':checked'));
+            // The Premium Add-On's shortcode locks this switch for "Enabled" as well, where visitors can change it.
+            // Geo location can answer without the site's setting for it: the switch then stays as it was sent.
+            if ( ! isNaN( default_strict ) ) {
+              $('input[data-name="moove_gdpr_strict_cookies"]').prop('disabled',strict_locked);
+            }
             $('input[data-name="moove_gdpr_strict_cookies"]').prop('checked',$('#moove_gdpr_strict_cookies').is(':checked'));
             $('input[data-name="moove_gdpr_advanced_cookies"]').prop('checked',$('#moove_gdpr_advanced_cookies').is(':checked'));
             $('input[data-name="moove_gdpr_performance_cc_cookies"]').prop('checked',$('#moove_gdpr_performance_cc_cookies').is(':checked'));
@@ -1083,6 +1248,24 @@
           }
         }
 
+        /**
+         * The categories whose scripts are in this page, for injected_scripts: the ones just
+         * added and the ones added before. A category withdrawn without a reload stays listed,
+         * as its scripts are still there and must not be added again if it is accepted again.
+         */
+        function gdpr_merge_injected_scripts( cookie_input ) {
+          var merged   = JSON.parse( cookie_input );
+          var previous = injected_scripts ? JSON.parse( injected_scripts ) : {};
+
+          Object.keys( previous ).forEach(function( category ) {
+            if ( parseInt( previous[ category ] ) === 1 ) {
+              merged[ category ] = '1';
+            }
+          });
+
+          return JSON.stringify( merged );
+        }
+
         function moove_gdpr_inject_scripts_on_load(cookies) {          
           initial_cookies = m_g_read_cookies();
 
@@ -1265,7 +1448,7 @@
                     wp_lang: wp_lang,
                   },
                   function( msg ) {
-                    injected_scripts = cookie_input;
+                    injected_scripts = gdpr_merge_injected_scripts( cookie_input );
 
                     gdpr_save_analytics( 'script_inject', cookies );
 
@@ -1998,10 +2181,13 @@
 
             moove_gdpr_sync_modal_semantics();
 
+            // This also runs on gdpr_lightbox:open, before the lightbox has moved the modal out
+            // of the footer into its fixed overlay. A plain focus() would scroll the page down to
+            // the footer; the modal is always shown in the overlay, so it never needs scrolling to.
             var $gdpr_modal = $('#moove_gdpr_cookie_modal');
             if ( $gdpr_modal.length > 0 ) {
               try {
-                $gdpr_modal[0].focus();
+                $gdpr_modal[0].focus( { preventScroll: true } );
               } catch (error) {
                 gdpr_cc_log( error );
               }
@@ -2426,7 +2612,7 @@
           gpcValue = navigator.globalPrivacyControl;
           if ( gpcValue ) {
             gpc_blocked = true;
-            console.warn('GDPR Cookie Compliance - Blocked by Global Policy Control (GPC)');
+            gdpr_cc_log('GDPR Cookie Compliance - Blocked by Global Policy Control (GPC)');
           }
         }
       }

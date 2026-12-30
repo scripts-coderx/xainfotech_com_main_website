@@ -51,9 +51,9 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 
 			foreach ( $_POST as $form_key => $form_value ) :
 				if ( 'moove_gdpr_info_bar_content' === $form_key ) :
-					$value                                  = wpautop( wp_unslash( $form_value ) );
+					$value                                  = wp_kses_post( wpautop( wp_unslash( $form_value ) ) );
 					$gdpr_options[ $form_key . $wpml_lang ] = $value;
-				elseif ( ! in_array( $form_key, $restricted_keys ) ) : // phpcs:ignore
+				elseif ( ! in_array( $form_key, $restricted_keys ) && gdpr_is_text_setting( $form_key ) ) : // phpcs:ignore
 					$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 					$gdpr_options[ $form_key ] = $value;
 				elseif ( 'gdpr_gs_buttons_order' === $form_key ) :

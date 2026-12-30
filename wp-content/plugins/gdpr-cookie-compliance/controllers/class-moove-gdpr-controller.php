@@ -372,7 +372,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_strictly_ccat_enable'] ) && intval( $modal_options['moove_gdpr_strictly_ccat_enable'] ) === 1 ) :
-				$strict_scripts = isset( $modal_options['moove_gdpr_strictly_header_scripts'] ) && $modal_options['moove_gdpr_strictly_header_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_strictly_header_scripts'] ) : '';
+				$strict_scripts = isset( $modal_options['moove_gdpr_strictly_header_scripts'] ) && $modal_options['moove_gdpr_strictly_header_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_strictly_header_scripts'] ) : '';
 				$strict_scripts = apply_filters( 'moove_gdpr_strictly_header_assets', $strict_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $strict_scripts, true );
 			endif;
@@ -380,7 +380,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_strictly_ccat_enable'] ) && intval( $modal_options['moove_gdpr_strictly_ccat_enable'] ) === 1 ) :
-				$strict_scripts = isset( $modal_options['moove_gdpr_strictly_body_scripts'] ) && $modal_options['moove_gdpr_strictly_body_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_strictly_body_scripts'] ) : '';
+				$strict_scripts = isset( $modal_options['moove_gdpr_strictly_body_scripts'] ) && $modal_options['moove_gdpr_strictly_body_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_strictly_body_scripts'] ) : '';
 				$strict_scripts = apply_filters( 'moove_gdpr_strictly_body_assets', $strict_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $strict_scripts, true );
 			endif;
@@ -388,7 +388,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_strictly_ccat_enable'] ) && intval( $modal_options['moove_gdpr_strictly_ccat_enable'] ) === 1 ) :
-				$strict_scripts = isset( $modal_options['moove_gdpr_strictly_footer_scripts'] ) && $modal_options['moove_gdpr_strictly_footer_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_strictly_footer_scripts'] ) : '';
+				$strict_scripts = isset( $modal_options['moove_gdpr_strictly_footer_scripts'] ) && $modal_options['moove_gdpr_strictly_footer_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_strictly_footer_scripts'] ) : '';
 				$strict_scripts = apply_filters( 'moove_gdpr_strictly_footer_assets', $strict_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $strict_scripts, true );
 			endif;
@@ -397,7 +397,7 @@ class Moove_GDPR_Controller {
 			// THIRD PARTY - SCRIPT CACHE.
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_third_party_cookies_enable'] ) && intval( $modal_options['moove_gdpr_third_party_cookies_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_header_scripts'] ) && $modal_options['moove_gdpr_third_party_header_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_third_party_header_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_header_scripts'] ) && $modal_options['moove_gdpr_third_party_header_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_third_party_header_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_third_party_header_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -405,7 +405,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_third_party_cookies_enable'] ) && intval( $modal_options['moove_gdpr_third_party_cookies_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_body_scripts'] ) && $modal_options['moove_gdpr_third_party_body_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_third_party_body_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_body_scripts'] ) && $modal_options['moove_gdpr_third_party_body_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_third_party_body_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_third_party_body_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -413,7 +413,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_third_party_cookies_enable'] ) && intval( $modal_options['moove_gdpr_third_party_cookies_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_footer_scripts'] ) && $modal_options['moove_gdpr_third_party_footer_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_third_party_footer_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_footer_scripts'] ) && $modal_options['moove_gdpr_third_party_footer_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_third_party_footer_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_third_party_footer_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -422,7 +422,7 @@ class Moove_GDPR_Controller {
 			// ADVANCED - SCRIPT CACHE.
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $modal_options['moove_gdpr_advanced_cookies_enable'] ) === 1 ) :
-				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) : '';
+				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) : '';
 				$advanced_scripts = apply_filters( 'moove_gdpr_advanced_cookies_header_assets', $advanced_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $advanced_scripts, true );
 			endif;
@@ -430,7 +430,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $modal_options['moove_gdpr_advanced_cookies_enable'] ) === 1 ) :
-				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) : '';
+				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) : '';
 				$advanced_scripts = apply_filters( 'moove_gdpr_advanced_cookies_body_assets', $advanced_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $advanced_scripts, true );
 			endif;
@@ -438,7 +438,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $modal_options['moove_gdpr_advanced_cookies_enable'] ) === 1 ) :
-				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) : '';
+				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) : '';
 				$advanced_scripts = apply_filters( 'moove_gdpr_advanced_cookies_footer_assets', $advanced_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $advanced_scripts, true );
 			endif;
@@ -525,7 +525,7 @@ class Moove_GDPR_Controller {
 		$performance = isset( $_POST['performance'] ) && 1 === intval( $_POST['performance'] ) ? true : false;
 		$preference  = isset( $_POST['preference'] ) && 1 === intval( $_POST['preference'] ) ? true : false;
 
-		$wp_lang = isset( $_POST['wp_lang'] ) ? sanitize_text_field( wp_unslash( urlencode( $_POST['wp_lang'] ) ) ) : ''; // phpcs:ignore
+		$wp_lang = isset( $_POST['wp_lang'] ) && is_string( $_POST['wp_lang'] ) ? sanitize_text_field( wp_unslash( urlencode( $_POST['wp_lang'] ) ) ) : ''; // phpcs:ignore
 
 		$gdpr_cache_enabled  	= apply_filters( 'gdpr_transient_cache_enabled', true );
 		$transient_key = 'gdpr_cookie_cache' . $wp_lang . MOOVE_GDPR_VERSION;
@@ -559,7 +559,7 @@ class Moove_GDPR_Controller {
 			// STRICTLY NECESSARY - SCRIPT CACHE.
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_strictly_ccat_enable'] ) && intval( $modal_options['moove_gdpr_strictly_ccat_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_strictly_header_scripts'] ) && $modal_options['moove_gdpr_strictly_header_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_strictly_header_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_strictly_header_scripts'] ) && $modal_options['moove_gdpr_strictly_header_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_strictly_header_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_strictly_header_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -567,7 +567,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_strictly_ccat_enable'] ) && intval( $modal_options['moove_gdpr_strictly_ccat_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_strictly_body_scripts'] ) && $modal_options['moove_gdpr_strictly_body_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_strictly_body_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_strictly_body_scripts'] ) && $modal_options['moove_gdpr_strictly_body_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_strictly_body_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_strictly_body_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -575,7 +575,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_strictly_ccat_enable'] ) && intval( $modal_options['moove_gdpr_strictly_ccat_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_strictly_footer_scripts'] ) && $modal_options['moove_gdpr_strictly_footer_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_strictly_footer_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_strictly_footer_scripts'] ) && $modal_options['moove_gdpr_strictly_footer_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_strictly_footer_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_strictly_footer_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -584,7 +584,7 @@ class Moove_GDPR_Controller {
 			// THIRD PARTY - SCRIPT CACHE.
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_third_party_cookies_enable'] ) && intval( $modal_options['moove_gdpr_third_party_cookies_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_header_scripts'] ) && $modal_options['moove_gdpr_third_party_header_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_third_party_header_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_header_scripts'] ) && $modal_options['moove_gdpr_third_party_header_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_third_party_header_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_third_party_header_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -592,7 +592,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_third_party_cookies_enable'] ) && intval( $modal_options['moove_gdpr_third_party_cookies_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_body_scripts'] ) && $modal_options['moove_gdpr_third_party_body_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_third_party_body_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_body_scripts'] ) && $modal_options['moove_gdpr_third_party_body_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_third_party_body_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_third_party_body_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -600,7 +600,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_third_party_cookies_enable'] ) && intval( $modal_options['moove_gdpr_third_party_cookies_enable'] ) === 1 ) :
-				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_footer_scripts'] ) && $modal_options['moove_gdpr_third_party_footer_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_third_party_footer_scripts'] ) : '';
+				$third_party_scripts = isset( $modal_options['moove_gdpr_third_party_footer_scripts'] ) && $modal_options['moove_gdpr_third_party_footer_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_third_party_footer_scripts'] ) : '';
 				$third_party_scripts = apply_filters( 'moove_gdpr_third_party_footer_assets', $third_party_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $third_party_scripts, true );
 			endif;
@@ -609,7 +609,7 @@ class Moove_GDPR_Controller {
 			// ADVANCED - SCRIPT CACHE.
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $modal_options['moove_gdpr_advanced_cookies_enable'] ) === 1 ) :
-				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) : '';
+				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_advanced_cookies_header_scripts'] ) : '';
 				$advanced_scripts = apply_filters( 'moove_gdpr_advanced_cookies_header_assets', $advanced_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $advanced_scripts, true );
 			endif;
@@ -617,7 +617,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $modal_options['moove_gdpr_advanced_cookies_enable'] ) === 1 ) :
-				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) : '';
+				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_advanced_cookies_body_scripts'] ) : '';
 				$advanced_scripts = apply_filters( 'moove_gdpr_advanced_cookies_body_assets', $advanced_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $advanced_scripts, true );
 			endif;
@@ -625,7 +625,7 @@ class Moove_GDPR_Controller {
 
 			ob_start();
 			if ( isset( $modal_options['moove_gdpr_advanced_cookies_enable'] ) && intval( $modal_options['moove_gdpr_advanced_cookies_enable'] ) === 1 ) :
-				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ? maybe_unserialize( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) : '';
+				$advanced_scripts = isset( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) && $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ? gdpr_unserialize_text( $modal_options['moove_gdpr_advanced_cookies_footer_scripts'] ) : '';
 				$advanced_scripts = apply_filters( 'moove_gdpr_advanced_cookies_footer_assets', $advanced_scripts );
 				apply_filters( 'gdpr_cc_keephtml', $advanced_scripts, true );
 			endif;
@@ -635,7 +635,11 @@ class Moove_GDPR_Controller {
 
 			$cache_json = json_encode( $cache_array, true ); // phpcs:ignore
 
-			set_transient( $transient_key, $cache_json, 86400 );
+			// The language comes from the visitor: only store the cache for the language this
+			// request runs in, otherwise any made up value would add rows to the database.
+			if ( sanitize_text_field( urlencode( (string) $gdpr_default_content->moove_gdpr_get_wpml_lang() ) ) === $wp_lang ) :
+				set_transient( $transient_key, $cache_json, 86400 );
+			endif;
 			$transient_from_cache = $cache_array;
 		endif;
 
@@ -801,6 +805,7 @@ class Moove_GDPR_Controller {
 			$gdpr_default_content = new Moove_GDPR_Content();
 			$option_name          = $gdpr_default_content->moove_gdpr_get_option_name();
 			$modal_options        = get_option( $option_name );
+			$modal_options        = is_array( $modal_options ) ? $modal_options : array();
 			$modal_options[ 'gdpr_hide_language_notice_' . $user_id ] = 1;
 			update_option( $option_name, $modal_options );
 		endif;

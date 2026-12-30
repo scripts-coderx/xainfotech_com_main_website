@@ -10,6 +10,11 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 } // Exit if accessed directly
+
+if ( ! current_user_can( apply_filters( 'gdpr_options_page_cap', 'manage_options' ) ) ) :
+	wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'gdpr-cookie-compliance' ), 403 );
+endif;
+
 $plugin_tabs = gdpr_get_admin_submenu_items();
 
 $gdpr_default_content = new Moove_GDPR_Content();
@@ -37,6 +42,12 @@ endif; // end if.
 // The tab is loaded as a view: reject anything that is not a plain slug, and the container views, which would include themselves.
 if ( ! preg_match( '/^[a-z0-9_-]+$/', $active_tab ) || in_array( $active_tab, array( 'settings-page', 'plugin-boxes' ), true ) ) :
 	$active_tab = 'branding';
+endif;
+
+// The add-on sends the export file before this page loads, so an export that gets here had no saved settings to send.
+// Premium add-on versions before 4.11.6 fail with a fatal error in that case.
+if ( isset( $_POST['gdpr-export-settings'] ) ) : // phpcs:ignore
+	unset( $_POST['gdpr-export-settings'] );
 endif;
 
 $show_tab_nav  = 'licence' === $active_tab ? true : $show_tab_nav;

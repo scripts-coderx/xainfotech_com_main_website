@@ -36,10 +36,10 @@ class Moove_GDPR_License_Manager {
 		$validate_license = array(
 			'valid'   => false,
 			'key'     => $licence_key,
-			'message' => $nonce,
+			'message' => '',
 		);
 
-		if ( $blog_id && $licence_key && class_exists( 'Moove_GDPR_License_Manager' ) && wp_verify_nonce( $nonce, 'gdpr_tab_licence_bulk' ) && current_user_can( 'manage_options' ) && function_exists( 'switch_to_blog' ) && is_multisite() && is_admin() ) :
+		if ( $blog_id && $licence_key && class_exists( 'Moove_GDPR_License_Manager' ) && wp_verify_nonce( $nonce, 'gdpr_tab_licence_bulk' ) && gdpr_current_user_can_manage_network() && function_exists( 'switch_to_blog' ) && is_multisite() && is_admin() ) :
 			switch_to_blog( $blog_id );
 			$licence_manager = new Moove_GDPR_License_Manager();
 
@@ -92,7 +92,17 @@ class Moove_GDPR_License_Manager {
 	public function validate_license( $license_key = false, $type = 'gdpr', $action = 'check' ) {
 		$content       = new Moove_GDPR_Content();
 		$license_token = $content->get_license_token();
-		$request_url   = MOOVE_SHOP_URL . "/wp-json/license-manager/v1/validate_licence/?license_key=$license_key&license_token=$license_token&license_type=$type&license_action=$action";
+		$request_url   = MOOVE_SHOP_URL . '/wp-json/license-manager/v1/validate_licence/?' . http_build_query(
+			array(
+				'license_key'    => (string) $license_key,
+				'license_token'  => (string) $license_token,
+				'license_type'   => $type,
+				'license_action' => $action,
+			),
+			'',
+			'&',
+			PHP_QUERY_RFC3986
+		);
 
 		$response = wp_remote_get(
 			$request_url,
@@ -287,6 +297,10 @@ class Moove_GDPR_License_Manager {
 	 * @param string $plugin_token Plugin token.
 	 */
 	public function install_plugin( $plugin_token ) {
+		$plugin_token = gdpr_get_trusted_package_url( $plugin_token );
+		if ( ! $plugin_token ) :
+			return new WP_Error( 'gdpr_untrusted_package', 'The download link of the add-on is not valid.' );
+		endif;
 		include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 		wp_cache_flush();
 		$upgrader  = new Plugin_Upgrader();

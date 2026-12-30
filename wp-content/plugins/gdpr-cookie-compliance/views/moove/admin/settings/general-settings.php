@@ -52,7 +52,7 @@ if ( isset( $_POST ) && isset( $_POST['moove_gdpr_nonce'] ) ) :
 			);
 
 			foreach ( $_POST as $form_key => $form_value ) :
-				if ( ! in_array( $form_key, $restricted_keys ) ) : // phpcs:ignore
+				if ( ! in_array( $form_key, $restricted_keys ) && gdpr_is_text_setting( $form_key ) ) : // phpcs:ignore
 					$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 					$gdpr_options[ $form_key ] = $value;
 				endif;

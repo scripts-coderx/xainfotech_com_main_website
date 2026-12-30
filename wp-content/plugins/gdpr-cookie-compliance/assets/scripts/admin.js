@@ -76,7 +76,7 @@
                 }
                 ms_blog.closest('tr').removeClass('disabled');
                 ms_blog.closest('tr').find('.msba-status').html( obj.valid ? '<span class="gdpr-admin-lbl gdpr-active">Active</span>' : '<span class="gdpr-admin-lbl gdpr-error">'+error_label+'</span>' );
-                ms_blog.closest('tr').find('.msba-licence_k').html( licence_key );
+                ms_blog.closest('tr').find('.msba-licence_k').text( licence_key );
                 msba_activate_licence( ajax_url, licence_key, action, nonce );
 
                 if ( total_checked === current_checked ) {
@@ -167,7 +167,6 @@
           var ajax_url  = $(this).attr('data-adminajax');
           var user_id   = $(this).attr('data-uid');
           var nonce     = $(this).attr('data-nonce');
-          console.warn(nonce);
           jQuery.post(
             ajax_url,
             {

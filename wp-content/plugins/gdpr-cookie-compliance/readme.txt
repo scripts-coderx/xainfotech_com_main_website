@@ -2,7 +2,7 @@
 Contributors: MooveAgency
 Donate link: https://www.mooveagency.com/wordpress-plugins/gdpr-cookie-compliance/
 Tags: GDPR, CCPA, DSGVO, cookie banner, cookie consent, cookie notice
-Stable tag: 5.3.2
+Stable tag: 5.3.3
 Requires at least: 4.5
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -31,7 +31,7 @@ Cookie notice banner for GDPR, CCPA, EU cookie law, data protection and privacy 
 * **Mobile responsive** design
 * **SEO friendly**
 * Optimized for **WCAG & ADA** accessibility guidelines
-* WPML, QTranslate, WP Multilang, TranslatePress and Polylang compatible, .pot file for translations included
+* WPML, QTranslate, WP Multilang, TranslatePress, SwiftLing and Polylang compatible, .pot file for translations included
 * Supports all major **caching** servers and plugins
 * Available in **22 languages**
 * Optimised for PHP 7 and PHP 8
@@ -256,6 +256,15 @@ The Brazilian General Data Protection Law (“Lei Geral de Proteção de Dados�
 31. GDPR Cookie Compliance - Cookie Banner, Cookie Consent, Cookie Notice for CCPA, EU Cookie Law
 
 == Changelog ==
+= 5.3.3: 29 December 2026 =
+* Security improvements across the plugin
+* Fixed: opening the Cookie Settings Screen no longer scrolls the page to the bottom
+* Fixed: Analytics and Marketing could stay locked for visitors who had switched Strictly Necessary off
+* Fixed: the Cookie Settings Screen could fail to open after a plugin update on sites with a caching plugin. Supported caches are now cleared once after an update
+* Improved compatibility with older versions of the Premium Add-On
+* For developers: new gdpr_reload_on_withdrawal filter to switch off the page reload when a visitor withdraws consent
+* Minor fixes and improvements
+
 = 5.3.2: 23 November 2026 =
 * New: "Load on demand" for the Cookie Settings Screen, switched on by default. The Cookie Settings Screen, with all its cookie descriptions, is now added to the page only when a visitor first opens it, instead of on every page load, so pages are lighter and faster. Visitors see no difference: the banner and the Cookie Settings Screen look and work as before. You can switch it off in the Cookie Screen settings
 * Important for developers: with "Load on demand" on, the Cookie Settings Screen (#moove_gdpr_cookie_modal) is not in the page until it is opened. If custom code on your site expects it as soon as the page loads, switch "Load on demand" off, or return false from the gdpr_cc_lazy_load_modal filter. Code that adds to the Cookie Settings Screen can listen for the gdpr_cc_modal_mounted jQuery event on document, or call jQuery( document ).moove_gdpr_mount_modal() to add it to the page straight away

@@ -36,7 +36,7 @@ if ( isset( $_POST['moove_gdpr_nonce'] ) && wp_verify_nonce( sanitize_key( wp_un
 	$gdpr_options = get_option( $option_name );
 	foreach ( $_POST as $form_key => $form_value ) :
 		if ( 'moove_gdpr_advanced_cookies_tab_content' === $form_key ) :
-			$value                                  = wp_unslash( $form_value );
+			$value                                  = wp_kses_post( wp_unslash( $form_value ) );
 			$gdpr_options[ $form_key . $wpml_lang ] = $value;
 			update_option( $option_name, $gdpr_options );
 			$gdpr_options = get_option( $option_name );
@@ -45,7 +45,7 @@ if ( isset( $_POST['moove_gdpr_nonce'] ) && wp_verify_nonce( sanitize_key( wp_un
 			$gdpr_options[ $form_key ] = maybe_serialize( $value );
 			update_option( $option_name, $gdpr_options );
 			$gdpr_options = get_option( $option_name );
-		elseif ( 'moove_gdpr_advanced_cookies_enable' !== $form_key && 'moove_gdpr_advanced_cookies_enable_first_visit' !== $form_key ) :
+		elseif ( 'moove_gdpr_advanced_cookies_enable' !== $form_key && 'moove_gdpr_advanced_cookies_enable_first_visit' !== $form_key && gdpr_is_text_setting( $form_key ) ) :
 			$value                     = sanitize_text_field( wp_unslash( $form_value ) );
 			$gdpr_options[ $form_key ] = $value;
 			update_option( $option_name, $gdpr_options );
@@ -116,7 +116,7 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_title' . $wp
 		<tr class="moove_gdpr_table_form_holder">
 		<th colspan="2" scope="row">
 			<?php
-			$content = isset( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_content' . $wpml_lang ] ) && $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_content' . $wpml_lang ] ? maybe_unserialize( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_content' . $wpml_lang ] ) : false;
+			$content = isset( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_content' . $wpml_lang ] ) && $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_content' . $wpml_lang ] ? gdpr_unserialize_text( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_content' . $wpml_lang ] ) : false;
 			if ( ! $content ) :
 				$content = $gdpr_default_content->moove_gdpr_get_advanced_cookies_content();
 			endif;
@@ -161,9 +161,9 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_title' . $wp
 					<tr class="moove_gdpr_advanced_cookies_header_scripts">
 						<td scope="row" colspan="2" style="padding: 20px 0;">
 						<?php
-						$content = isset( $gdpr_options['moove_gdpr_advanced_cookies_header_scripts'] ) && $gdpr_options['moove_gdpr_advanced_cookies_header_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_advanced_cookies_header_scripts'] ) : '';
+						$content = isset( $gdpr_options['moove_gdpr_advanced_cookies_header_scripts'] ) && $gdpr_options['moove_gdpr_advanced_cookies_header_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_advanced_cookies_header_scripts'] ) : '';
 						?>
-						<textarea name="moove_gdpr_advanced_cookies_header_scripts" id="moove_gdpr_advanced_cookies_header_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+						<textarea name="moove_gdpr_advanced_cookies_header_scripts" id="moove_gdpr_advanced_cookies_header_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 						<div class="gdpr-code"></div>
 						<!--  .gdpr-code -->
 						<p class="description" id="moove_gdpr_advanced_cookies_header_scripts-description"><?php esc_html_e( 'For example, you can use it for Google Tag Manager script or any other 3rd party code snippets.', 'gdpr-cookie-compliance' ); ?></p>
@@ -181,9 +181,9 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_title' . $wp
 					<tr class="moove_gdpr_advanced_cookies_body_scripts">
 						<td scope="row" colspan="2" style="padding: 20px 0;">
 						<?php
-						$content = isset( $gdpr_options['moove_gdpr_advanced_cookies_body_scripts'] ) && $gdpr_options['moove_gdpr_advanced_cookies_body_scripts'] ? maybe_unserialize( $gdpr_options['moove_gdpr_advanced_cookies_body_scripts'] ) : '';
+						$content = isset( $gdpr_options['moove_gdpr_advanced_cookies_body_scripts'] ) && $gdpr_options['moove_gdpr_advanced_cookies_body_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_advanced_cookies_body_scripts'] ) : '';
 						?>
-						<textarea name="moove_gdpr_advanced_cookies_body_scripts" id="moove_gdpr_advanced_cookies_body_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+						<textarea name="moove_gdpr_advanced_cookies_body_scripts" id="moove_gdpr_advanced_cookies_body_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 						<div class="gdpr-code"></div>
 						<!--  .gdpr-code -->
 						<p class="description" id="moove_gdpr_advanced_cookies_body_scripts-description"><?php esc_html_e( 'For example, you can use it for Google Tag Manager script or any other 3rd party code snippets.', 'gdpr-cookie-compliance' ); ?></p>
@@ -201,9 +201,9 @@ $nav_label = isset( $gdpr_options[ 'moove_gdpr_advanced_cookies_tab_title' . $wp
 					<tr class="moove_gdpr_advanced_cookies_footer_scripts">
 						<td scope="row" colspan="2" style="padding: 20px 0;">
 						<?php
-						$content = isset( $gdpr_options['moove_gdpr_advanced_cookies_footer_scripts'] ) && $gdpr_options['moove_gdpr_advanced_cookies_footer_scripts'] ? wp_unslash( $gdpr_options['moove_gdpr_advanced_cookies_footer_scripts'] ) : '';
+						$content = isset( $gdpr_options['moove_gdpr_advanced_cookies_footer_scripts'] ) && $gdpr_options['moove_gdpr_advanced_cookies_footer_scripts'] ? gdpr_unserialize_text( $gdpr_options['moove_gdpr_advanced_cookies_footer_scripts'] ) : '';
 						?>
-						<textarea name="moove_gdpr_advanced_cookies_footer_scripts" id="moove_gdpr_advanced_cookies_footer_scripts" class="large-text code" rows="13"><?php apply_filters( 'gdpr_cc_keephtml', $content, true ); ?></textarea>
+						<textarea name="moove_gdpr_advanced_cookies_footer_scripts" id="moove_gdpr_advanced_cookies_footer_scripts" class="large-text code" rows="13"><?php echo esc_textarea( $content ); ?></textarea>
 						<div class="gdpr-code"></div>
 						<!--  .gdpr-code -->
 						<p class="description" id="moove_gdpr_advanced_cookies_footer_scripts-description"><?php esc_html_e( 'For example, you can use it for Google Analytics script or any other 3rd party code snippets.', 'gdpr-cookie-compliance' ); ?></p>
